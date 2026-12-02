@@ -91,6 +91,47 @@
         font-size: 0.93rem;
       }
 
+      .google-signin {
+        display: flex;
+        width: 100%;
+        min-height: 50px;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        margin-top: 1.3rem;
+        border: 1px solid #d5ddd2;
+        border-radius: 12px;
+        background: #fff;
+        color: #29352c;
+        font-weight: 750;
+        box-shadow: 0 2px 5px rgb(34 49 39 / 5%);
+        transition: background 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+      }
+
+      .google-signin:hover {
+        transform: translateY(-1px);
+        background: #fbfcfa;
+        box-shadow: 0 5px 14px rgb(34 49 39 / 9%);
+      }
+
+      .google-signin:focus-visible {
+        outline: 3px solid rgb(88 128 77 / 35%);
+        outline-offset: 2px;
+      }
+
+      .google-mark {
+        display: grid;
+        width: 25px;
+        height: 25px;
+        place-items: center;
+        border: 1px solid #e6e9e5;
+        border-radius: 50%;
+        color: #4285f4;
+        font-family: Arial, sans-serif;
+        font-size: 1.1rem;
+        font-weight: 800;
+      }
+
       .field {
         display: grid;
         gap: 0.45rem;
@@ -219,27 +260,182 @@
 
       .lists {
         display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr));
         gap: 1rem;
+      }
+
+      .list-tile {
+        position: relative;
+        overflow: hidden;
+        min-height: 190px;
+        border: 1px solid #e1e8dd;
+        border-radius: 20px;
+        background:
+          radial-gradient(ellipse at 100% 0%, rgb(115 153 94 / 13%), transparent 48%),
+          #fff;
+        box-shadow: 0 12px 35px rgb(34 49 39 / 6%);
+        transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+      }
+
+      .list-tile:hover {
+        transform: translateY(-3px);
+        border-color: #c3d4bd;
+        box-shadow: 0 16px 38px rgb(34 49 39 / 10%);
+      }
+
+      .tile-open {
+        display: flex;
+        width: 100%;
+        min-height: 188px;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1.25rem 3.5rem 1.15rem 1.25rem;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+      }
+
+      .tile-open:focus-visible,
+      .tile-action:focus-visible,
+      .back-button:focus-visible {
+        outline: 3px solid rgb(88 128 77 / 40%);
+        outline-offset: -3px;
+      }
+
+      .tile-symbol {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        margin-bottom: 1.1rem;
+        border-radius: 14px;
+        background: #eaf2e6;
+        color: #426d3c;
+        font-size: 1.25rem;
+      }
+
+      .tile-title {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        font-size: 1.12rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .tile-count {
+        margin-top: 0.35rem;
+        color: #68756b;
+        font-size: 0.86rem;
+      }
+
+      .tile-progress {
+        width: 100%;
+        height: 5px;
+        margin-top: auto;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #e9eee6;
+      }
+
+      .tile-progress span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: #6b965f;
+        transition: width 180ms ease;
+      }
+
+      .tile-actions {
+        position: absolute;
+        top: 0.8rem;
+        right: 0.8rem;
+        display: flex;
+        gap: 0.25rem;
+      }
+
+      .tile-action {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border: 0;
+        border-radius: 11px;
+        background: rgb(255 255 255 / 84%);
+        color: #647064;
+      }
+
+      .tile-action:hover {
+        background: #edf3e9;
+        color: #345a30;
+      }
+
+      .tile-action.delete:hover {
+        background: #f8efec;
+        color: #a14335;
       }
 
       .list-card {
         padding: clamp(1rem, 4vw, 1.5rem);
       }
 
-      .list-heading {
+      .detail-heading {
         display: flex;
-        align-items: center;
-        justify-content: space-between;
+        align-items: flex-start;
         gap: 0.75rem;
-        padding-bottom: 1rem;
-        border-bottom: 1px solid #edf0ea;
+        flex-direction: column;
+        margin: 0.5rem 0 1.25rem;
+      }
+
+      .detail-heading h2 {
+        margin: 0;
+        overflow-wrap: anywhere;
+        font-size: clamp(1.7rem, 6vw, 2.4rem);
+        letter-spacing: -0.05em;
+      }
+
+      .back-button {
+        display: inline-flex;
+        min-height: 38px;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.4rem 0.65rem;
+        border: 0;
+        border-radius: 9px;
+        background: transparent;
+        color: #58704f;
+        font-weight: 750;
+      }
+
+      .back-button:hover {
+        background: #eaf2e6;
+      }
+
+      .edit-dialog {
+        width: min(100% - 2rem, 420px);
+        padding: 1.5rem;
+        border: 1px solid #e1e8dd;
+        border-radius: 20px;
+        background: #fff;
+        color: inherit;
+        box-shadow: 0 24px 70px rgb(24 39 29 / 25%);
+      }
+
+      .edit-dialog::backdrop {
+        background: rgb(24 39 29 / 42%);
+        backdrop-filter: blur(3px);
+      }
+
+      .edit-dialog h2 {
+        margin: 0;
+        font-size: 1.25rem;
       }
 
       .item-list {
         display: grid;
         gap: 0.25rem;
         margin: 0;
-        padding: 0.6rem 0 0;
+        padding: 0;
         list-style: none;
       }
 
@@ -294,7 +490,8 @@
       }
 
       .empty-state {
-        padding: 2rem 1rem;
+        grid-column: 1 / -1;
+        padding: 2.5rem 1rem;
         border: 1px dashed #ccd7c8;
         border-radius: 16px;
         color: #68756b;
@@ -332,22 +529,12 @@
       <p class="intro">Zaloguj się, aby tworzyć i odhaczać swoje listy na każdym urządzeniu.</p>
 
       <section id="auth-view" class="panel" aria-labelledby="auth-title">
-        <h2 id="auth-title">Twoje konto</h2>
-        <p class="panel-copy">Zaloguj się albo utwórz konto, aby zobaczyć swoje listy.</p>
-        <form id="auth-form">
-          <div class="field">
-            <label for="email">Adres e-mail</label>
-            <input id="email" name="email" type="email" autocomplete="email" required>
-          </div>
-          <div class="field">
-            <label for="password">Hasło</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" minlength="6" required>
-          </div>
-          <div class="actions">
-            <button class="button button-primary" type="submit">Zaloguj się</button>
-            <button class="button button-secondary" id="signup-button" type="button">Utwórz konto</button>
-          </div>
-        </form>
+        <h2 id="auth-title">Zaloguj się do swoich list</h2>
+        <p class="panel-copy">Wybierz konto Google, aby bezpiecznie otworzyć swoje listy zakupów.</p>
+        <button class="google-signin" id="google-signin-button" type="button">
+          <span class="google-mark" aria-hidden="true">G</span>
+          <span>Kontynuuj z Google</span>
+        </button>
         <p id="auth-notice" class="notice" role="status" aria-live="polite"></p>
       </section>
 
@@ -363,45 +550,68 @@
           </div>
         </header>
 
-        <form id="new-list-form" class="new-list">
-          <input id="list-name" name="name" type="text" maxlength="80" placeholder="Nazwa nowej listy" aria-label="Nazwa nowej listy" required>
-          <button class="button button-primary" type="submit">Utwórz listę</button>
-        </form>
+        <div id="lists-view">
+          <form id="new-list-form" class="new-list">
+            <input id="list-name" name="name" type="text" maxlength="80" placeholder="Nazwa nowej listy" aria-label="Nazwa nowej listy" required>
+            <button class="button button-primary" type="submit">Utwórz listę</button>
+          </form>
+          <div id="lists" class="lists" aria-live="polite"></div>
+        </div>
 
-        <div id="lists" class="lists" aria-live="polite"></div>
+        <section id="list-detail" hidden aria-labelledby="detail-title">
+          <div class="detail-heading">
+            <button class="back-button" id="back-to-lists" type="button">
+              <span aria-hidden="true">←</span>
+              <span>Wszystkie listy</span>
+            </button>
+            <h2 id="detail-title"></h2>
+          </div>
+          <div id="detail-items" class="list-card"></div>
+        </section>
+
         <p id="app-notice" class="notice" role="status" aria-live="polite"></p>
+
+        <dialog id="edit-list-dialog" class="edit-dialog">
+          <form id="edit-list-form">
+            <h2>Zmień nazwę listy</h2>
+            <div class="field">
+              <label for="edit-list-name">Nowa nazwa</label>
+              <input id="edit-list-name" name="name" type="text" maxlength="80" required>
+            </div>
+            <div class="actions">
+              <button class="button button-primary" type="submit">Zapisz</button>
+              <button class="button button-secondary" id="cancel-edit" type="button">Anuluj</button>
+            </div>
+            <p id="edit-notice" class="notice" role="status" aria-live="polite"></p>
+          </form>
+        </dialog>
       </section>
     </main>
 
-    <script>
+    <script type="module">
+      import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
       const SUPABASE_URL = "https://tlzjelfeftvstxtszfrv.supabase.co";
       const SUPABASE_KEY = "sb_publishable_idGzVON_DRYiHbSnAv3EWQ_GPBLFt4s";
-      const SESSION_KEY = "shopping-list-session";
+      const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { flowType: "pkce" }
+      });
 
       const authView = document.querySelector("#auth-view");
       const appView = document.querySelector("#app-view");
-      const authForm = document.querySelector("#auth-form");
       const authNotice = document.querySelector("#auth-notice");
       const appNotice = document.querySelector("#app-notice");
       const listsElement = document.querySelector("#lists");
+      const listsView = document.querySelector("#lists-view");
+      const listDetail = document.querySelector("#list-detail");
+      const detailTitle = document.querySelector("#detail-title");
+      const detailItems = document.querySelector("#detail-items");
+      const editListDialog = document.querySelector("#edit-list-dialog");
       const saveQueues = new Map();
-      let session = loadSession();
+      let session = null;
       let lists = [];
-
-      function loadSession() {
-        const saved = localStorage.getItem(SESSION_KEY);
-        if (!saved) return null;
-
-        try {
-          const parsed = JSON.parse(saved);
-          if (parsed.accessToken && parsed.refreshToken && parsed.userId && parsed.expiresAt) {
-            return parsed;
-          }
-        } catch {
-          localStorage.removeItem(SESSION_KEY);
-        }
-        return null;
-      }
+      let selectedListId = null;
+      let editingListId = null;
 
       function setNotice(element, message, isError) {
         element.textContent = message;
@@ -413,58 +623,20 @@
         return new Error(message || `Błąd serwera (${status}).`);
       }
 
-      async function authRequest(path, body) {
-        const response = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, {
-          method: "POST",
-          headers: {
-            "apikey": SUPABASE_KEY,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify(body)
-        });
-        const payload = await response.json();
-        if (!response.ok) throw apiError(payload, response.status);
-        return payload;
-      }
-
-      function acceptSession(payload) {
-        if (!payload.access_token || !payload.refresh_token || !payload.user || !payload.user.id) {
-          throw new Error("Serwer nie zwrócił prawidłowej sesji. Spróbuj ponownie.");
-        }
-
-        session = {
-          accessToken: payload.access_token,
-          refreshToken: payload.refresh_token,
-          userId: payload.user.id,
-          email: payload.user.email || "",
-          expiresAt: Date.now() + payload.expires_in * 1000
-        };
-        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-      }
-
-      async function refreshSession() {
+      async function getActiveSession() {
+        const { data, error } = await supabase.auth.getSession();
+        if (error) throw error;
+        session = data.session;
         if (!session) throw new Error("Sesja wygasła. Zaloguj się ponownie.");
-        const payload = await authRequest("token?grant_type=refresh_token", {
-          refresh_token: session.refreshToken
-        });
-        acceptSession(payload);
+        return session;
       }
 
       async function apiRequest(path, options) {
-        if (!session) throw new Error("Zaloguj się, aby wykonać tę czynność.");
-        if (session.expiresAt <= Date.now() + 60000) {
-          try {
-            await refreshSession();
-          } catch (error) {
-            clearSession();
-            showAuth();
-            throw error;
-          }
-        }
+        const activeSession = await getActiveSession();
 
         const headers = new Headers(options.headers || {});
         headers.set("apikey", SUPABASE_KEY);
-        headers.set("Authorization", `Bearer ${session.accessToken}`);
+        headers.set("Authorization", `Bearer ${activeSession.access_token}`);
         if (options.body) headers.set("Content-Type", "application/json");
 
         const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
@@ -487,20 +659,28 @@
       function clearSession() {
         session = null;
         lists = [];
-        localStorage.removeItem(SESSION_KEY);
       }
 
       function showAuth() {
         authView.hidden = false;
         appView.hidden = true;
+        if (editListDialog.open) editListDialog.close();
+        editingListId = null;
+        selectedListId = null;
+        listsView.hidden = false;
+        listDetail.hidden = true;
         listsElement.replaceChildren();
+        detailItems.replaceChildren();
         setNotice(appNotice, "", false);
       }
 
       function showApp() {
         authView.hidden = true;
         appView.hidden = false;
-        document.querySelector("#account-email").textContent = session.email;
+        selectedListId = null;
+        listsView.hidden = false;
+        listDetail.hidden = true;
+        document.querySelector("#account-email").textContent = session.user.email || "";
       }
 
       function createButton(text, className, onClick, label) {
@@ -509,6 +689,34 @@
         button.className = className;
         button.textContent = text;
         if (label) button.setAttribute("aria-label", label);
+        button.addEventListener("click", onClick);
+        return button;
+      }
+
+      function createIconButton(icon, label, onClick) {
+        const paths = {
+          edit: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z",
+          delete: "M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6"
+        };
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = icon === "delete" ? "tile-action delete" : "tile-action";
+        button.setAttribute("aria-label", label);
+        button.title = label;
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("width", "19");
+        svg.setAttribute("height", "19");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "1.8");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", paths[icon]);
+        svg.append(path);
+        button.append(svg);
         button.addEventListener("click", onClick);
         return button;
       }
@@ -524,73 +732,171 @@
         }
 
         for (const list of lists) {
-          const card = document.createElement("article");
-          card.className = "list-card";
+          const tile = document.createElement("article");
+          tile.className = "list-tile";
+          const openButton = document.createElement("button");
+          openButton.type = "button";
+          openButton.className = "tile-open";
+          openButton.setAttribute("aria-label", `Otwórz listę ${list.name}`);
+          openButton.addEventListener("click", () => openList(list.id));
 
-          const heading = document.createElement("div");
-          heading.className = "list-heading";
-          const title = document.createElement("h2");
+          const symbol = document.createElement("span");
+          symbol.className = "tile-symbol";
+          symbol.setAttribute("aria-hidden", "true");
+          symbol.textContent = "✓";
+          const title = document.createElement("span");
+          title.className = "tile-title";
           title.textContent = list.name;
-          const deleteListButton = createButton("Usuń listę", "button button-danger button-small", () => {
-            void deleteList(list.id);
-          });
-          heading.append(title, deleteListButton);
+          const completedCount = list.items.filter((item) => item.checked).length;
+          const itemCount = list.items.length;
+          const count = document.createElement("span");
+          count.className = "tile-count";
+          const lastTwoDigits = itemCount % 100;
+          const productLabel = itemCount === 1
+            ? "produkt"
+            : itemCount % 10 >= 2 && itemCount % 10 <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14)
+              ? "produkty"
+              : "produktów";
+          count.textContent = itemCount
+            ? `${itemCount} ${productLabel} · ${completedCount} odhaczono`
+            : "Brak produktów";
+          const progress = document.createElement("span");
+          progress.className = "tile-progress";
+          progress.setAttribute("aria-hidden", "true");
+          const progressValue = document.createElement("span");
+          progressValue.style.width = itemCount ? `${completedCount / itemCount * 100}%` : "0%";
+          progress.append(progressValue);
+          openButton.append(symbol, title, count, progress);
 
-          const items = document.createElement("ul");
-          items.className = "item-list";
-          for (const item of list.items) {
-            const row = document.createElement("li");
-            row.className = "item-row";
-            const checkbox = document.createElement("input");
-            checkbox.type = "checkbox";
-            checkbox.checked = item.checked;
-            checkbox.setAttribute("aria-label", `Oznacz ${item.text} jako kupione`);
-            checkbox.addEventListener("change", () => {
-              item.checked = checkbox.checked;
-              text.classList.toggle("is-checked", item.checked);
-              void persistItems(list.id);
-            });
+          const actions = document.createElement("div");
+          actions.className = "tile-actions";
+          actions.append(
+            createIconButton("edit", `Zmień nazwę listy ${list.name}`, () => openRenameDialog(list)),
+            createIconButton("delete", `Usuń listę ${list.name}`, () => void deleteList(list.id))
+          );
+          tile.append(openButton, actions);
+          listsElement.append(tile);
+        }
+      }
 
-            const text = document.createElement("span");
-            text.className = item.checked ? "item-text is-checked" : "item-text";
-            text.textContent = item.text;
-            const removeButton = createButton("×", "remove-item", () => {
-              list.items = list.items.filter((entry) => entry.id !== item.id);
-              renderLists();
-              void persistItems(list.id);
-            }, `Usuń produkt ${item.text}`);
-            row.append(checkbox, text, removeButton);
-            items.append(row);
-          }
+      function openList(listId) {
+        selectedListId = listId;
+        listsView.hidden = true;
+        listDetail.hidden = false;
+        renderDetail();
+      }
 
-          const addForm = document.createElement("form");
-          addForm.className = "add-item";
-          const itemInput = document.createElement("input");
-          itemInput.type = "text";
-          itemInput.maxLength = 120;
-          itemInput.placeholder = "Dodaj produkt";
-          itemInput.setAttribute("aria-label", `Dodaj produkt do listy ${list.name}`);
-          itemInput.required = true;
-          const addButton = document.createElement("button");
-          addButton.className = "button button-secondary button-small";
-          addButton.type = "submit";
-          addButton.textContent = "Dodaj";
-          addForm.append(itemInput, addButton);
-          addForm.addEventListener("submit", (event) => {
-            event.preventDefault();
-            const itemName = itemInput.value.trim();
-            if (!itemName) return;
-            list.items.push({
-              id: crypto.randomUUID(),
-              text: itemName,
-              checked: false
-            });
+      function closeList() {
+        selectedListId = null;
+        listDetail.hidden = true;
+        listsView.hidden = false;
+        renderLists();
+      }
+
+      function renderDetail() {
+        const list = lists.find((entry) => entry.id === selectedListId);
+        if (!list) {
+          closeList();
+          return;
+        }
+
+        detailTitle.textContent = list.name;
+        detailItems.replaceChildren();
+        if (list.items.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "panel-copy";
+          empty.textContent = "Ta lista jest pusta. Dodaj pierwszy produkt poniżej.";
+          detailItems.append(empty);
+        }
+
+        const items = document.createElement("ul");
+        items.className = "item-list";
+        for (const item of list.items) {
+          const row = document.createElement("li");
+          row.className = "item-row";
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = item.checked;
+          checkbox.setAttribute("aria-label", `Oznacz ${item.text} jako kupione`);
+          const text = document.createElement("span");
+          text.className = item.checked ? "item-text is-checked" : "item-text";
+          text.textContent = item.text;
+          checkbox.addEventListener("change", () => {
+            item.checked = checkbox.checked;
+            text.classList.toggle("is-checked", item.checked);
             renderLists();
             void persistItems(list.id);
           });
+          const removeButton = createButton("×", "remove-item", () => {
+            list.items = list.items.filter((entry) => entry.id !== item.id);
+            renderLists();
+            renderDetail();
+            void persistItems(list.id);
+          }, `Usuń produkt ${item.text}`);
+          row.append(checkbox, text, removeButton);
+          items.append(row);
+        }
+        detailItems.append(items);
 
-          card.append(heading, items, addForm);
-          listsElement.append(card);
+        const addForm = document.createElement("form");
+        addForm.className = "add-item";
+        const itemInput = document.createElement("input");
+        itemInput.type = "text";
+        itemInput.maxLength = 120;
+        itemInput.placeholder = "Dodaj produkt";
+        itemInput.setAttribute("aria-label", `Dodaj produkt do listy ${list.name}`);
+        itemInput.required = true;
+        const addButton = document.createElement("button");
+        addButton.className = "button button-primary button-small";
+        addButton.type = "submit";
+        addButton.textContent = "Dodaj produkt";
+        addForm.append(itemInput, addButton);
+        addForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const itemName = itemInput.value.trim();
+          if (!itemName) return;
+          list.items.push({
+            id: crypto.randomUUID(),
+            text: itemName,
+            checked: false
+          });
+          renderLists();
+          renderDetail();
+          void persistItems(list.id);
+        });
+        detailItems.append(addForm);
+      }
+
+      function openRenameDialog(list) {
+        editingListId = list.id;
+        const input = document.querySelector("#edit-list-name");
+        setNotice(document.querySelector("#edit-notice"), "", false);
+        input.value = list.name;
+        editListDialog.showModal();
+        input.focus();
+        input.select();
+      }
+
+      async function renameList(listId, name) {
+        const editNotice = document.querySelector("#edit-notice");
+        setNotice(appNotice, "Zapisywanie nowej nazwy…", false);
+        try {
+          await apiRequest(`shopping_lists?id=eq.${encodeURIComponent(listId)}`, {
+            method: "PATCH",
+            headers: { "Prefer": "return=minimal" },
+            body: JSON.stringify({ name })
+          });
+          const list = lists.find((entry) => entry.id === listId);
+          if (!list) throw new Error("Nie znaleziono listy do zmiany.");
+          list.name = name;
+          renderLists();
+          if (selectedListId === listId) renderDetail();
+          setNotice(appNotice, "Nazwa listy została zmieniona.", false);
+          setNotice(editNotice, "", false);
+          return true;
+        } catch (error) {
+          setNotice(editNotice, `Nie udało się zmienić nazwy: ${error.message}`, true);
+          return false;
         }
       }
 
@@ -607,7 +913,11 @@
           renderLists();
           setNotice(appNotice, "", false);
         } catch (error) {
-          if (!session) return;
+          if (!session) {
+            showAuth();
+            setNotice(authNotice, error.message, true);
+            return;
+          }
           setNotice(appNotice, error.message, true);
         }
       }
@@ -660,60 +970,48 @@
           });
           lists = lists.filter((list) => list.id !== listId);
           renderLists();
+          if (selectedListId === listId) closeList();
           setNotice(appNotice, "Lista została usunięta.", false);
         } catch (error) {
           setNotice(appNotice, `Nie udało się usunąć listy: ${error.message}`, true);
         }
       }
 
-      authForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const formData = new FormData(authForm);
-        const button = authForm.querySelector('button[type="submit"]');
+      document.querySelector("#google-signin-button").addEventListener("click", async (event) => {
+        const button = event.currentTarget;
         button.disabled = true;
-        setNotice(authNotice, "Logowanie…", false);
+        setNotice(authNotice, "Przekierowuję do Google…", false);
         try {
-          const payload = await authRequest("token?grant_type=password", {
-            email: formData.get("email"),
-            password: formData.get("password")
+          const { error } = await supabase.auth.signInWithOAuth({
+            provider: "google",
+            options: {
+              redirectTo: window.location.href.split(/[?#]/)[0]
+            }
           });
-          acceptSession(payload);
-          showApp();
-          await loadLists();
+          if (error) throw error;
         } catch (error) {
           setNotice(authNotice, error.message, true);
-        } finally {
           button.disabled = false;
         }
       });
 
-      document.querySelector("#signup-button").addEventListener("click", async () => {
-        const formData = new FormData(authForm);
-        const email = String(formData.get("email") || "").trim();
-        const password = String(formData.get("password") || "");
-        if (!email || !password) {
-          setNotice(authNotice, "Podaj adres e-mail i hasło, aby utworzyć konto.", true);
-          return;
-        }
-
-        const button = document.querySelector("#signup-button");
-        button.disabled = true;
-        setNotice(authNotice, "Tworzenie konta…", false);
+      async function initialize() {
         try {
-          const payload = await authRequest("signup", { email, password });
-          if (payload.access_token) {
-            acceptSession(payload);
+          const { data, error } = await supabase.auth.getSession();
+          if (error) throw error;
+          if (data.session) {
+            session = data.session;
             showApp();
             await loadLists();
-          } else {
-            setNotice(authNotice, "Konto utworzone. Sprawdź pocztę i potwierdź adres e-mail, a następnie się zaloguj.", false);
           }
         } catch (error) {
+          session = null;
+          showAuth();
           setNotice(authNotice, error.message, true);
-        } finally {
-          button.disabled = false;
         }
-      });
+      }
+
+      void initialize();
 
       document.querySelector("#new-list-form").addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -730,29 +1028,49 @@
         }
       });
 
-      document.querySelector("#logout-button").addEventListener("click", async () => {
-        const currentSession = session;
-        clearSession();
-        showAuth();
-        setNotice(authNotice, "Wylogowano.", false);
+      document.querySelector("#back-to-lists").addEventListener("click", closeList);
+
+      document.querySelector("#edit-list-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const input = document.querySelector("#edit-list-name");
+        const name = input.value.trim();
+        if (!name) {
+          setNotice(document.querySelector("#edit-notice"), "Nazwa listy nie może być pusta.", true);
+          return;
+        }
+        if (!editingListId) return;
+
+        const button = event.currentTarget.querySelector('button[type="submit"]');
+        button.disabled = true;
         try {
-          const response = await fetch(`${SUPABASE_URL}/auth/v1/logout`, {
-            method: "POST",
-            headers: {
-              "apikey": SUPABASE_KEY,
-              "Authorization": `Bearer ${currentSession.accessToken}`
-            }
-          });
-          if (!response.ok) throw apiError(await response.json(), response.status);
-        } catch (error) {
-          setNotice(authNotice, `Wylogowano lokalnie. Nie udało się unieważnić sesji na serwerze: ${error.message}`, true);
+          if (await renameList(editingListId, name)) {
+            editListDialog.close();
+            editingListId = null;
+          }
+        } finally {
+          button.disabled = false;
         }
       });
 
-      if (session) {
-        showApp();
-        void loadLists();
-      }
+      document.querySelector("#cancel-edit").addEventListener("click", () => {
+        editListDialog.close();
+        editingListId = null;
+      });
+      editListDialog.addEventListener("close", () => {
+        editingListId = null;
+      });
+
+      document.querySelector("#logout-button").addEventListener("click", async () => {
+        try {
+          const { error } = await supabase.auth.signOut();
+          if (error) throw error;
+          clearSession();
+          showAuth();
+          setNotice(authNotice, "Wylogowano.", false);
+        } catch (error) {
+          setNotice(appNotice, `Nie udało się wylogować: ${error.message}`, true);
+        }
+      });
     </script>
   </body>
 </html>
