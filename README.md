@@ -1,9 +1,14 @@
-# shopping
+# Lista zakupów
 
-A simple Hello World page, deployed to GitHub Pages with GitHub Actions.
+Aplikacja list zakupów hostowana na GitHub Pages. Użytkownicy mogą tworzyć konta, prowadzić prywatne listy i zaznaczać kupione produkty.
 
-## Publish
+## Konfiguracja Supabase
 
-1. Push this repository to GitHub on the `main` or `master` branch.
-2. In the repository, open **Settings → Pages** and set the build and deployment source to **GitHub Actions**.
-3. The **Deploy to GitHub Pages** workflow will publish the site. Its URL will appear in the workflow run and under **Settings → Pages**.
+1. W projekcie Supabase otwórz **SQL Editor** i wykonaj zawartość pliku [supabase.sql](./supabase.sql). Skrypt tworzy tabelę list i polityki RLS ograniczające dostęp do danych właściciela.
+2. W **Authentication → Providers → Email** włącz logowanie e-mail/hasło. Potwierdzanie adresu e-mail może pozostać włączone; wtedy nowe konto musi potwierdzić adres przed logowaniem.
+3. Adres projektu i klucz publishable są używane przez stronę w pliku `index.html`. Klucz publishable jest przeznaczony do aplikacji przeglądarkowych; bezpieczeństwo danych zapewniają polityki RLS, nie ukrywaj go zamiast nich.
+
+## Publikacja
+
+Wypchnij zmiany na gałąź `main` lub `master`. Workflow **Deploy to GitHub Pages** opublikuje stronę. W repozytorium GitHub ustaw źródło publikacji Pages na **GitHub Actions**.
+4. Db pass LirLir*
