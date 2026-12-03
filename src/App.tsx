@@ -2,19 +2,31 @@ import { Show, createSignal, onSettled } from "solid-js";
 import type { Session } from "@supabase/supabase-js";
 import AppHeader from "./components/AppHeader";
 import AuthPanel from "./components/AuthPanel";
+import CreateListDialog from "./components/CreateListDialog";
 import Notice from "./components/Notice";
 import RenameListDialog from "./components/RenameListDialog";
+import ShareListDialog from "./components/ShareListDialog";
 import ShoppingListDetail from "./components/ShoppingListDetail";
 import ShoppingListsView from "./components/ShoppingListsView";
 import { supabase } from "./lib/supabase";
 import {
+  acceptListInvitation,
   createShoppingList,
   deleteShoppingList,
   getShoppingLists,
+  getPendingListInvitations,
+  inviteToList,
+  removeListShare,
   renameShoppingList,
   saveShoppingListItems
 } from "./services/shoppingLists";
-import type { NoticeState, ShoppingItem, ShoppingList } from "./types";
+import type {
+  ListColor,
+  NoticeState,
+  ShoppingItem,
+  ShoppingList,
+  ShoppingListShare
+} from "./types";
 import { getErrorMessage } from "./utils/format";
 
 const emptyNotice: NoticeState = { message: "", isError: false };
@@ -22,13 +34,15 @@ const emptyNotice: NoticeState = { message: "", isError: false };
 export default function App() {
   const [session, setSession] = createSignal<Session | null>(null);
   const [lists, setLists] = createSignal<ShoppingList[]>([]);
+  const [invitations, setInvitations] = createSignal<ShoppingListShare[]>([]);
   const [selectedListId, setSelectedListId] = createSignal<string | null>(null);
   const [editingList, setEditingList] = createSignal<ShoppingList | null>(null);
+  const [sharingList, setSharingList] = createSignal<ShoppingList | null>(null);
+  const [createListOpen, setCreateListOpen] = createSignal(false);
   const [authNotice, setAuthNotice] = createSignal<NoticeState>(emptyNotice);
   const [appNotice, setAppNotice] = createSignal<NoticeState>(emptyNotice);
   const [loading, setLoading] = createSignal(true);
   const [signingIn, setSigningIn] = createSignal(false);
-  const [creating, setCreating] = createSignal(false);
   const saveQueues = new Map<string, Promise<void>>();
 
   const selectedList = () => lists().find((list) => list.id === selectedListId()) ?? null;
@@ -44,7 +58,13 @@ export default function App() {
   async function loadLists() {
     setAppMessage("Wczytywanie list…");
     try {
-      setLists(await getShoppingLists());
+      const email = session()?.user.email;
+      const [nextLists, nextInvitations] = await Promise.all([
+        getShoppingLists(),
+        email ? getPendingListInvitations(email) : Promise.resolve([])
+      ]);
+      setLists(nextLists);
+      setInvitations(nextInvitations);
       setAppMessage("");
     } catch (error) {
       setAppMessage(getErrorMessage(error), true);
@@ -90,27 +110,28 @@ export default function App() {
       if (error) throw error;
       setSession(null);
       setLists([]);
+      setInvitations([]);
       setSelectedListId(null);
       setEditingList(null);
+      setSharingList(null);
       setAuthMessage("Wylogowano.");
     } catch (error) {
       setAppMessage(`Nie udało się wylogować: ${getErrorMessage(error)}`, true);
     }
   }
 
-  async function addList(name: string): Promise<boolean> {
-    setCreating(true);
-    setAppMessage("Tworzenie listy…");
+  async function addList(
+    name: string,
+    items: ShoppingItem[],
+    color: ListColor
+  ): Promise<string | null> {
     try {
-      const list = await createShoppingList(name);
+      const list = await createShoppingList(name, items, color);
       setLists((current) => [list, ...current]);
       setAppMessage("Lista została utworzona.");
-      return true;
+      return null;
     } catch (error) {
-      setAppMessage(getErrorMessage(error), true);
-      return false;
-    } finally {
-      setCreating(false);
+      return getErrorMessage(error);
     }
   }
 
@@ -192,31 +213,75 @@ export default function App() {
     }
   }
 
-  return (
-    <main class="shell">
-      <p class="brand">Prosto do koszyka</p>
-      <h1>Lista zakupów</h1>
-      <p class="intro">Zaloguj się, aby tworzyć i odhaczać swoje listy na każdym urządzeniu.</p>
+  async function acceptInvitation(invitation: ShoppingListShare) {
+    try {
+      await acceptListInvitation(invitation.id);
+      await loadLists();
+      setAppMessage(`Zaakceptowano zaproszenie do listy „${invitation.list_name}”.`);
+    } catch (error) {
+      setAppMessage(`Nie udało się zaakceptować zaproszenia: ${getErrorMessage(error)}`, true);
+    }
+  }
 
+  async function declineInvitation(invitation: ShoppingListShare) {
+    try {
+      await removeListShare(invitation.id);
+      setInvitations((current) => current.filter((entry) => entry.id !== invitation.id));
+      setAppMessage(`Odrzucono zaproszenie do listy „${invitation.list_name}”.`);
+    } catch (error) {
+      setAppMessage(`Nie udało się odrzucić zaproszenia: ${getErrorMessage(error)}`, true);
+    }
+  }
+
+  async function inviteCollaborator(list: ShoppingList, email: string): Promise<string | null> {
+    try {
+      await inviteToList(list.id, list.name, email);
+      setAppMessage(`Dodano zaproszenie dla ${email}.`);
+      return null;
+    } catch (error) {
+      return getErrorMessage(error);
+    }
+  }
+
+  async function revokeCollaborator(share: ShoppingListShare): Promise<string | null> {
+    try {
+      await removeListShare(share.id);
+      setAppMessage(`Cofnięto dostęp dla ${share.email}.`);
+      return null;
+    } catch (error) {
+      return getErrorMessage(error);
+    }
+  }
+
+  return (
+    <main class={session() ? "shell" : "shell login-shell"}>
       <Show
         when={!loading()}
-        fallback={<section class="panel"><p class="panel-copy">Wczytywanie aplikacji…</p></section>}
+        fallback={<section class="panel auth-panel" aria-label="Ładowanie aplikacji" />}
       >
         <Show
           when={session()}
           fallback={<AuthPanel notice={authNotice()} busy={signingIn()} onSignIn={signIn} />}
         >
           <section aria-label="Twoje listy zakupów">
-            <AppHeader email={session()?.user.email ?? ""} onLogout={signOut} />
+            <AppHeader
+              email={session()?.user.email ?? ""}
+              canCreateList={!selectedList()}
+              onCreateList={() => setCreateListOpen(true)}
+              onLogout={signOut}
+            />
             <Show
               when={selectedList()}
               fallback={
                 <ShoppingListsView
                   lists={lists()}
-                  creating={creating()}
-                  onCreate={addList}
+                  invitations={invitations()}
+                  userId={session()?.user.id ?? ""}
+                  onAcceptInvitation={(invitation) => void acceptInvitation(invitation)}
+                  onDeclineInvitation={(invitation) => void declineInvitation(invitation)}
                   onOpen={setSelectedListId}
                   onRename={setEditingList}
+                  onShare={setSharingList}
                   onDelete={(id) => void removeList(id)}
                 />
               }
@@ -240,6 +305,23 @@ export default function App() {
                   onClose={() => setEditingList(null)}
                 />
               )}
+            </Show>
+            <Show when={sharingList()}>
+              {(list) => (
+                <ShareListDialog
+                  list={list()}
+                  userEmail={session()?.user.email ?? ""}
+                  onInvite={inviteCollaborator}
+                  onRevoke={revokeCollaborator}
+                  onClose={() => setSharingList(null)}
+                />
+              )}
+            </Show>
+            <Show when={createListOpen()}>
+              <CreateListDialog
+                onSave={addList}
+                onClose={() => setCreateListOpen(false)}
+              />
             </Show>
           </section>
         </Show>

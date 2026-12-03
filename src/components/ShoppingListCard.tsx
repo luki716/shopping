@@ -1,11 +1,13 @@
-import { createMemo } from "solid-js";
+import { Show, createMemo } from "solid-js";
 import type { ShoppingList } from "../types";
 import { formatProductCount } from "../utils/format";
 
 interface ShoppingListCardProps {
   list: ShoppingList;
+  isOwner: boolean;
   onOpen: () => void;
   onRename: () => void;
+  onShare: () => void;
   onDelete: () => void;
 }
 
@@ -19,7 +21,7 @@ export default function ShoppingListCard(props: ShoppingListCardProps) {
   );
 
   return (
-    <article class="list-tile">
+    <article class={`list-tile color-${props.list.color}`}>
       <button
         class="tile-open"
         type="button"
@@ -38,6 +40,22 @@ export default function ShoppingListCard(props: ShoppingListCardProps) {
         </span>
       </button>
       <div class="tile-actions">
+        <Show when={props.isOwner}>
+          <button
+            class="tile-action"
+            type="button"
+            aria-label={`Udostępnij listę ${props.list.name}`}
+            title={`Udostępnij listę ${props.list.name}`}
+            onClick={props.onShare}
+          >
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <path d="m8.7 10.7 6.6-4.4m-6.6 7 6.6 4.4" />
+            </svg>
+          </button>
+        </Show>
         <button
           class="tile-action"
           type="button"
@@ -49,17 +67,19 @@ export default function ShoppingListCard(props: ShoppingListCardProps) {
             <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
           </svg>
         </button>
-        <button
-          class="tile-action delete"
-          type="button"
-          aria-label={`Usuń listę ${props.list.name}`}
-          title={`Usuń listę ${props.list.name}`}
-          onClick={props.onDelete}
-        >
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6" />
-          </svg>
-        </button>
+        <Show when={props.isOwner}>
+          <button
+            class="tile-action delete"
+            type="button"
+            aria-label={`Usuń listę ${props.list.name}`}
+            title={`Usuń listę ${props.list.name}`}
+            onClick={props.onDelete}
+          >
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m5 4v6m4-6v6" />
+            </svg>
+          </button>
+        </Show>
       </div>
     </article>
   );

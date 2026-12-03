@@ -15,6 +15,7 @@ export interface Database {
           user_id: string;
           name: string;
           items: Json;
+          color: string;
           created_at: string;
         };
         Insert: {
@@ -22,6 +23,7 @@ export interface Database {
           user_id?: string;
           name: string;
           items?: Json;
+          color?: string;
           created_at?: string;
         };
         Update: {
@@ -29,6 +31,40 @@ export interface Database {
           user_id?: string;
           name?: string;
           items?: Json;
+          color?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      shopping_list_shares: {
+        Row: {
+          id: string;
+          shopping_list_id: string;
+          email: string;
+          list_name: string;
+          invited_by: string;
+          accepted_by: string | null;
+          accepted_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          shopping_list_id: string;
+          email: string;
+          list_name: string;
+          invited_by?: string;
+          accepted_by?: string | null;
+          accepted_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          shopping_list_id?: string;
+          email?: string;
+          list_name?: string;
+          invited_by?: string;
+          accepted_by?: string | null;
+          accepted_at?: string | null;
           created_at?: string;
         };
         Relationships: [];
@@ -38,7 +74,12 @@ export interface Database {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      accept_shopping_list_invitation: {
+        Args: {
+          p_invitation_id: string;
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
       [_ in never]: never;

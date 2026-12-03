@@ -1,6 +1,6 @@
 # Lista zakupów
 
-Aplikacja list zakupów napisana w SolidJS 2 i hostowana na GitHub Pages. Użytkownicy logują się przez Google, tworzą prywatne listy i zaznaczają kupione produkty.
+Aplikacja list zakupów napisana w SolidJS 2 i hostowana na GitHub Pages. Użytkownicy logują się przez Google, tworzą listy, współdzielą je z innymi kontami i zaznaczają kupione produkty.
 
 ## Struktura projektu
 
@@ -12,11 +12,15 @@ Aplikacja list zakupów napisana w SolidJS 2 i hostowana na GitHub Pages. Użytk
 
 ## Konfiguracja Supabase
 
-1. W projekcie Supabase otwórz **SQL Editor** i wykonaj zawartość pliku [supabase.sql](./supabase.sql). Skrypt tworzy tabelę list i polityki RLS ograniczające dostęp do danych właściciela.
+1. W projekcie Supabase otwórz **SQL Editor**. Dla nowej bazy wykonaj zawartość pliku [supabase.sql](./supabase.sql). Dla istniejącej bazy, jeśli została utworzona przed dodaniem kolorów, wykonaj najpierw migrację [supabase-migration-list-color.sql](./supabase-migration-list-color.sql), a następnie [supabase-migration-list-sharing.sql](./supabase-migration-list-sharing.sql). Polityki RLS pozwalają właścicielowi zarządzać listą i dostępem, a zaproszonym osobom edytować listę po jej zaakceptowaniu.
 2. W Google Cloud utwórz OAuth Client ID typu **Web application**. Dodaj do **Authorized JavaScript origins** adres strony GitHub Pages (origin bez ścieżki) i `http://localhost:5500`. Dodaj do **Authorized redirect URIs** adres callbacku Supabase: `https://tlzjelfeftvstxtszfrv.supabase.co/auth/v1/callback`.
 3. W Supabase otwórz **Authentication → Providers → Google**, włącz Google i wklej Client ID oraz Client Secret z Google Cloud.
 4. W **Authentication → URL Configuration → Redirect URLs** dodaj adres GitHub Pages aplikacji oraz `http://localhost:5500/**`. Pozostaw produkcyjny **Site URL** bez zmian.
-5. Adres projektu i klucz publishable są używane przez stronę w pliku `index.html`. Klucz publishable jest przeznaczony do aplikacji przeglądarkowych; bezpieczeństwo danych zapewniają polityki RLS, nie umieszczaj Client Secret w kodzie strony.
+5. Adres projektu i klucz publishable są używane przez aplikację w `src/lib/supabase.ts`. Klucz publishable jest przeznaczony do aplikacji przeglądarkowych; bezpieczeństwo danych zapewniają polityki RLS, nie umieszczaj Client Secret w kodzie strony.
+
+## Współdzielenie list
+
+Właściciel listy wybiera ikonę udostępniania na jej kafelku i wpisuje adres e-mail konta Google drugiej osoby. Zaproszenie nie powoduje automatycznego wysłania wiadomości e-mail; druga osoba zobaczy je po zalogowaniu się w aplikacji na ten sam adres i może je zaakceptować albo odrzucić. Po akceptacji obie osoby mogą edytować listę. Właściciel może w dowolnym momencie cofnąć dostęp.
 
 ## Uruchomienie lokalne
 

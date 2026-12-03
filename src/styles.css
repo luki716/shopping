@@ -35,25 +35,12 @@
         padding: 3rem 0 5rem;
       }
 
-      .brand {
-        margin: 0 0 0.4rem;
-        color: #58804d;
-        font-size: 0.76rem;
-        font-weight: 800;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-      }
-
-      h1 {
-        margin: 0;
-        font-size: clamp(2.2rem, 8vw, 3.5rem);
-        letter-spacing: -0.06em;
-        line-height: 1.05;
-      }
-
-      .intro {
-        margin: 0.8rem 0 2rem;
-        color: #68756b;
+      .login-shell {
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+        padding-top: 1.25rem;
+        padding-bottom: 1.25rem;
       }
 
       .panel,
@@ -68,6 +55,12 @@
         max-width: 460px;
         margin: 2rem auto 0;
         padding: clamp(1.25rem, 5vw, 2rem);
+      }
+
+      .auth-panel {
+        width: 100%;
+        margin: 0;
+        background: #fff;
       }
 
       .panel h2,
@@ -97,6 +90,10 @@
         font-weight: 750;
         box-shadow: 0 2px 5px rgb(34 49 39 / 5%);
         transition: background 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+      }
+
+      .auth-panel .google-signin {
+        margin-top: 0;
       }
 
       .google-signin:hover {
@@ -230,6 +227,40 @@
         margin-bottom: 1.5rem;
       }
 
+      .heading-actions h2 {
+        margin: 0;
+        font-size: 1.2rem;
+      }
+
+      .heading-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+      }
+
+      .create-list-button {
+        display: grid;
+        width: 40px;
+        height: 40px;
+        place-items: center;
+        border: 1px solid #d7e0d3;
+        border-radius: 12px;
+        background: #fff;
+        color: #426d3c;
+        transition: background 120ms ease, transform 120ms ease;
+      }
+
+      .create-list-button:hover {
+        transform: translateY(-1px);
+        background: #edf3e9;
+      }
+
+      .create-list-button:focus-visible,
+      .user-menu-trigger:focus-visible {
+        outline: 3px solid rgb(88 128 77 / 35%);
+        outline-offset: 2px;
+      }
+
       .account {
         display: flex;
         align-items: center;
@@ -238,21 +269,99 @@
         font-size: 0.9rem;
       }
 
-      .new-list {
-        display: flex;
-        gap: 0.65rem;
-        margin: 1.5rem 0;
+      .account > span {
+        max-width: 240px;
+        overflow-wrap: anywhere;
+        text-align: right;
       }
 
-      .new-list input {
-        flex: 1;
-        min-width: 0;
+      .user-menu {
+        position: relative;
+        flex: 0 0 auto;
+      }
+
+      .user-menu-trigger {
+        display: grid;
+        width: 40px;
+        height: 40px;
+        place-items: center;
+        border: 1px solid #d7e0d3;
+        border-radius: 50%;
+        background: #fff;
+        color: #426d3c;
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .user-menu-trigger::-webkit-details-marker {
+        display: none;
+      }
+
+      .user-menu-dropdown {
+        position: absolute;
+        z-index: 5;
+        top: calc(100% + 0.5rem);
+        right: 0;
+        width: 150px;
+        padding: 0.35rem;
+        border: 1px solid #e1e8dd;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 12px 30px rgb(34 49 39 / 12%);
+      }
+
+      .user-menu-dropdown button {
+        width: 100%;
+        padding: 0.65rem 0.75rem;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #354c37;
+        text-align: left;
+      }
+
+      .user-menu-dropdown button:hover {
+        background: #edf3e9;
       }
 
       .lists {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr));
         gap: 1rem;
+      }
+
+      .invitations {
+        display: grid;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .invitations h2 {
+        margin: 0;
+        font-size: 1.1rem;
+      }
+
+      .invitation-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem;
+        border: 1px solid #dce5d8;
+        border-radius: 14px;
+        background: #fff;
+      }
+
+      .invitation-card p {
+        margin: 0.25rem 0 0;
+        color: #68756b;
+        font-size: 0.88rem;
+      }
+
+      .invitation-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
       }
 
       .list-tile {
@@ -266,6 +375,30 @@
           #fff;
         box-shadow: 0 12px 35px rgb(34 49 39 / 6%);
         transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+      }
+
+      .list-tile.color-sage {
+        background: linear-gradient(135deg, #dcefd6 0%, #f8fbf6 76%);
+      }
+
+      .list-tile.color-peach {
+        background: linear-gradient(135deg, #f8dfd0 0%, #fff8f3 76%);
+      }
+
+      .list-tile.color-ocean {
+        background: linear-gradient(135deg, #d5eaf3 0%, #f5fbff 76%);
+      }
+
+      .list-tile.color-lavender {
+        background: linear-gradient(135deg, #e5dcf5 0%, #fbf8ff 76%);
+      }
+
+      .list-tile.color-rose {
+        background: linear-gradient(135deg, #f4dce2 0%, #fff8fa 76%);
+      }
+
+      .list-tile.color-lemon {
+        background: linear-gradient(135deg, #f3e9bd 0%, #fffdf3 76%);
       }
 
       .list-tile:hover {
@@ -402,7 +535,9 @@
         background: #eaf2e6;
       }
 
-      .edit-dialog {
+      .edit-dialog,
+      .create-list-dialog {
+        position: relative;
         width: min(100% - 2rem, 420px);
         padding: 1.5rem;
         border: 1px solid #e1e8dd;
@@ -412,14 +547,195 @@
         box-shadow: 0 24px 70px rgb(24 39 29 / 25%);
       }
 
-      .edit-dialog::backdrop {
+      .create-list-dialog {
+        width: min(100% - 2rem, 520px);
+        max-height: min(90vh, 780px);
+        overflow-y: auto;
+      }
+
+      .share-dialog {
+        max-height: min(90vh, 680px);
+        overflow-y: auto;
+      }
+
+      .edit-dialog::backdrop,
+      .create-list-dialog::backdrop {
         background: rgb(24 39 29 / 42%);
         backdrop-filter: blur(3px);
       }
 
-      .edit-dialog h2 {
+      .edit-dialog h2,
+      .create-list-dialog h2 {
         margin: 0;
         font-size: 1.25rem;
+      }
+
+      .create-list-dialog form > h2 {
+        margin-bottom: 0.75rem;
+      }
+
+      .share-dialog > h2 {
+        margin-bottom: 0.35rem;
+      }
+
+      .share-dialog > .panel-copy {
+        margin-top: 0;
+      }
+
+      .share-members {
+        margin-top: 1.5rem;
+      }
+
+      .share-members h3 {
+        margin: 0 0 0.75rem;
+        font-size: 1rem;
+      }
+
+      .share-members ul {
+        display: grid;
+        gap: 0.65rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .share-members li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.75rem;
+        border: 1px solid #e1e8dd;
+        border-radius: 12px;
+      }
+
+      .share-member-info {
+        display: grid;
+        gap: 0.2rem;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .share-member-info span {
+        color: #68756b;
+        font-size: 0.8rem;
+      }
+
+      .dialog-close {
+        position: absolute;
+        top: 0.8rem;
+        right: 0.8rem;
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #68756b;
+        font-size: 1.6rem;
+        line-height: 1;
+      }
+
+      .dialog-close:hover {
+        background: #edf3e9;
+        color: #354c37;
+      }
+
+      .color-picker {
+        margin: 1.25rem 0 0;
+        padding: 0;
+        border: 0;
+      }
+
+      .color-picker legend {
+        margin-bottom: 0.65rem;
+        font-size: 0.88rem;
+        font-weight: 700;
+      }
+
+      .color-options {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.6rem;
+      }
+
+      .color-option {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.45rem;
+        border: 1px solid #e1e8dd;
+        border-radius: 10px;
+        color: #455347;
+        cursor: pointer;
+        font-size: 0.78rem;
+      }
+
+      .color-option:has(input:checked) {
+        border-color: #6b965f;
+        box-shadow: 0 0 0 2px rgb(88 128 77 / 15%);
+      }
+
+      .color-option input {
+        width: 15px;
+        height: 15px;
+        flex: 0 0 auto;
+        margin: 0;
+        accent-color: #58804d;
+      }
+
+      .color-swatch {
+        width: 19px;
+        height: 19px;
+        flex: 0 0 auto;
+        border: 1px solid rgb(35 49 39 / 10%);
+        border-radius: 6px;
+      }
+
+      .swatch-sage {
+        background: linear-gradient(135deg, #dcefd6, #f8fbf6);
+      }
+
+      .swatch-peach {
+        background: linear-gradient(135deg, #f8dfd0, #fff8f3);
+      }
+
+      .swatch-ocean {
+        background: linear-gradient(135deg, #d5eaf3, #f5fbff);
+      }
+
+      .swatch-lavender {
+        background: linear-gradient(135deg, #e5dcf5, #fbf8ff);
+      }
+
+      .swatch-rose {
+        background: linear-gradient(135deg, #f4dce2, #fff8fa);
+      }
+
+      .swatch-lemon {
+        background: linear-gradient(135deg, #f3e9bd, #fffdf3);
+      }
+
+      .draft-items {
+        display: grid;
+        gap: 0.2rem;
+        max-height: 150px;
+        margin: 0;
+        padding: 0;
+        overflow-y: auto;
+        list-style: none;
+      }
+
+      .draft-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        min-height: 38px;
+        padding-left: 0.25rem;
+        border-bottom: 1px solid #edf1eb;
       }
 
       .item-list {
@@ -500,14 +816,13 @@
         }
 
         .account {
-          align-items: flex-end;
-          flex-direction: column;
-          gap: 0.35rem;
+          align-items: center;
+          gap: 0.45rem;
           text-align: right;
         }
 
-        .new-list {
-          align-items: stretch;
+        .invitation-card {
+          align-items: flex-start;
           flex-direction: column;
         }
       }

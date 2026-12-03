@@ -1,3 +1,4 @@
+import { Show } from "solid-js";
 import Notice from "./Notice";
 import type { NoticeState } from "../types";
 
@@ -9,9 +10,7 @@ interface AuthPanelProps {
 
 export default function AuthPanel(props: AuthPanelProps) {
   return (
-    <section class="panel" aria-labelledby="auth-title">
-      <h2 id="auth-title">Zaloguj się do swoich list</h2>
-      <p class="panel-copy">Wybierz konto Google, aby bezpiecznie otworzyć swoje listy zakupów.</p>
+    <section class="panel auth-panel" aria-label="Logowanie">
       <button
         class="google-signin"
         type="button"
@@ -21,7 +20,9 @@ export default function AuthPanel(props: AuthPanelProps) {
         <span class="google-mark" aria-hidden="true">G</span>
         <span>Kontynuuj z Google</span>
       </button>
-      <Notice message={props.notice.message} isError={props.notice.isError} />
+      <Show when={props.notice.message}>
+        <Notice message={props.notice.message} isError={props.notice.isError} />
+      </Show>
     </section>
   );
 }
