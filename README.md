@@ -39,4 +39,4 @@ Lokalna strona łączy się z tą samą konfiguracją Supabase co wersja opublik
 
 ## Publikacja
 
-Wypchnij zmiany na gałąź `main` lub `master`. Workflow **Deploy to GitHub Pages** instaluje zależności, buduje aplikację i publikuje katalog `dist`. W repozytorium GitHub ustaw źródło publikacji Pages na **GitHub Actions**.
+Wypchnij zmiany na gałąź `main`. Workflow **Deploy SolidJS to GitHub Pages** instaluje zależności, buduje aplikację i publikuje katalog `dist`. W repozytorium GitHub ustaw źródło publikacji Pages na **GitHub Actions**.
