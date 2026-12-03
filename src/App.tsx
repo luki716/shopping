@@ -55,13 +55,12 @@ export default function App() {
     setAppNotice({ message, isError });
   }
 
-  async function loadLists() {
+  async function loadLists(userEmail: string | null = session()?.user.email ?? null) {
     setAppMessage("Wczytywanie list…");
     try {
-      const email = session()?.user.email;
       const [nextLists, nextInvitations] = await Promise.all([
         getShoppingLists(),
-        email ? getPendingListInvitations(email) : Promise.resolve([])
+        userEmail ? getPendingListInvitations(userEmail) : Promise.resolve([])
       ]);
       setLists(nextLists);
       setInvitations(nextInvitations);
@@ -78,7 +77,7 @@ export default function App() {
         if (error) throw error;
         if (data.session) {
           setSession(data.session);
-          await loadLists();
+          await loadLists(data.session.user.email ?? null);
         }
       } catch (error) {
         setSession(null);
