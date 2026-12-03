@@ -15,6 +15,9 @@ create index if not exists shopping_list_shares_pending_email_idx
   on public.shopping_list_shares (email)
   where accepted_by is null;
 
+alter table public.shopping_lists
+  alter column user_id set default auth.uid();
+
 alter table public.shopping_list_shares enable row level security;
 
 create or replace function public.is_shopping_list_owner(p_list_id uuid)
@@ -95,6 +98,12 @@ create policy "Users can update their shopping lists"
   using (public.has_shopping_list_access(id))
   with check (public.has_shopping_list_access(id));
 
+drop policy if exists "Users can create their shopping lists" on public.shopping_lists;
+create policy "Users can create their shopping lists"
+  on public.shopping_lists for insert
+  to authenticated
+  with check (auth.uid() = user_id);
+
 drop policy if exists "Owners and invitees can view list shares" on public.shopping_list_shares;
 create policy "Owners and invitees can view list shares"
   on public.shopping_list_shares for select
@@ -130,6 +139,7 @@ create policy "Owners can revoke shares and invitees can decline"
   );
 
 revoke update on public.shopping_lists from public, anon, authenticated;
+grant insert on public.shopping_lists to authenticated;
 grant update (name, items, color) on public.shopping_lists to authenticated;
 revoke all on public.shopping_list_shares from public, anon, authenticated;
 grant select, insert, delete on public.shopping_list_shares to authenticated;
