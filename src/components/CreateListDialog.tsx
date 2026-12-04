@@ -1,11 +1,13 @@
 import { For, Show, createSignal, onSettled } from "solid-js";
 import type { ListColor, ShoppingItem } from "../types";
-import { DEFAULT_LIST_COLOR, LIST_COLOR_OPTIONS } from "../utils/listColors";
+import { DEFAULT_LIST_COLOR } from "../utils/listColors";
+import ListColorSlider from "./ListColorSlider";
 import Notice from "./Notice";
 
 interface DraftItem {
   id: string;
   text: string;
+  quantity: number;
 }
 
 interface CreateListDialogProps {
@@ -32,8 +34,19 @@ export default function CreateListDialog(props: CreateListDialogProps) {
     const text = itemText().trim();
     if (!text) return;
 
-    setItems((current) => [...current, { id: crypto.randomUUID(), text }]);
+    setItems((current) => [
+      ...current,
+      { id: crypto.randomUUID(), text, quantity: 1 }
+    ]);
     setItemText("");
+  }
+
+  function changeItemQuantity(itemId: string, quantity: number) {
+    if (!Number.isSafeInteger(quantity) || quantity < 1) return;
+
+    setItems((current) =>
+      current.map((item) => item.id === itemId ? { ...item, quantity } : item)
+    );
   }
 
   function hasChanges() {
@@ -54,7 +67,7 @@ export default function CreateListDialog(props: CreateListDialogProps) {
     const allItems = [...items()];
     const pendingItem = itemText().trim();
     if (pendingItem) {
-      allItems.push({ id: crypto.randomUUID(), text: pendingItem });
+      allItems.push({ id: crypto.randomUUID(), text: pendingItem, quantity: 1 });
     }
 
     setSaving(true);
@@ -159,47 +172,63 @@ export default function CreateListDialog(props: CreateListDialogProps) {
           </div>
         </div>
         <Show when={items().length > 0}>
-          <ul class="draft-items" aria-label="Dodane produkty">
-            <For each={items()}>
-              {(item) => (
-                <li class="draft-item">
-                  <span>{item.text}</span>
-                  <button
-                    class="remove-item"
-                    type="button"
-                    aria-label={`Usuń produkt ${item.text}`}
-                    disabled={saving()}
-                    onClick={() => setItems((current) =>
-                      current.filter((entry) => entry.id !== item.id)
-                    )}
-                  >
-                    ×
-                  </button>
-                </li>
-              )}
-            </For>
-          </ul>
+          <div class="draft-items-table">
+            <div class="draft-item draft-item-header" aria-hidden="true">
+              <span>Produkt</span>
+              <span>Ilość</span>
+              <span />
+            </div>
+            <ul class="draft-items" aria-label="Dodane produkty">
+              <For each={items()}>
+                {(item) => (
+                  <li class="draft-item">
+                    <span>{item.text}</span>
+                    <input
+                      class="item-quantity"
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={item.quantity}
+                      aria-label={`Ilość produktu ${item.text}`}
+                      disabled={saving()}
+                      onInput={(event) => {
+                        const quantity = event.currentTarget.valueAsNumber;
+                        if (Number.isSafeInteger(quantity) && quantity >= 1) {
+                          changeItemQuantity(item.id, quantity);
+                        }
+                      }}
+                      onBlur={(event) => {
+                        const quantity = event.currentTarget.valueAsNumber;
+                        if (!Number.isSafeInteger(quantity) || quantity < 1) {
+                          event.currentTarget.value = String(item.quantity);
+                        }
+                      }}
+                    />
+                    <button
+                      class="remove-item"
+                      type="button"
+                      aria-label={`Usuń produkt ${item.text}`}
+                      disabled={saving()}
+                      onClick={() => setItems((current) =>
+                        current.filter((entry) => entry.id !== item.id)
+                      )}
+                    >
+                      ×
+                    </button>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </div>
         </Show>
         <fieldset class="color-picker">
-          <legend>Kolor kafelka</legend>
-          <div class="color-options">
-            <For each={LIST_COLOR_OPTIONS}>
-              {(option) => (
-                <label class="color-option">
-                  <input
-                    type="radio"
-                    name="list-color"
-                    value={option.id}
-                    checked={color() === option.id}
-                    disabled={saving()}
-                    onChange={() => setColor(option.id)}
-                  />
-                  <span class={`color-swatch swatch-${option.id}`} aria-hidden="true" />
-                  <span>{option.label}</span>
-                </label>
-              )}
-            </For>
-          </div>
+          <legend>Kolor tła</legend>
+          <ListColorSlider
+            id="new-list-color"
+            value={color()}
+            disabled={saving()}
+            onChange={setColor}
+          />
         </fieldset>
         <Show when={notice()}>
           <Notice message={notice()} isError={true} />

@@ -3,8 +3,8 @@ create table if not exists public.shopping_lists (
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   name text not null check (length(btrim(name)) > 0),
   items jsonb not null default '[]'::jsonb check (jsonb_typeof(items) = 'array'),
-  color text not null default 'sage'
-    check (color in ('sage', 'peach', 'ocean', 'lavender', 'rose', 'lemon')),
+  color text not null default '#dcefd6'
+    check (color ~ '^#[0-9A-Fa-f]{6}$'),
   created_at timestamptz not null default now()
 );
 

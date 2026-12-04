@@ -1,79 +1,76 @@
-import { For } from "solid-js";
+import { For, onSettled } from "solid-js";
 import type { ShoppingItem, ShoppingList } from "../types";
+import { getListColorBackground } from "../utils/listColors";
 
 interface ShoppingListDetailProps {
   list: ShoppingList;
-  onBack: () => void;
-  onAddItem: (text: string) => void;
+  onClose: () => void;
+  onEdit: () => void;
   onToggleItem: (id: string, checked: boolean) => void;
-  onRemoveItem: (id: string) => void;
 }
 
 export default function ShoppingListDetail(props: ShoppingListDetailProps) {
-  let itemInput!: HTMLInputElement;
+  let dialog!: HTMLDialogElement;
 
-  function submit(event: SubmitEvent) {
-    event.preventDefault();
-    const text = itemInput.value.trim();
-    if (!text) return;
-
-    props.onAddItem(text);
-    itemInput.value = "";
-    itemInput.focus();
-  }
+  onSettled(() => dialog.showModal());
 
   return (
-    <section aria-labelledby="detail-title">
-      <div class="detail-heading">
-        <button class="back-button" type="button" onClick={props.onBack}>
-          <span aria-hidden="true">←</span>
-          <span>Wszystkie listy</span>
-        </button>
+    <dialog
+      ref={dialog}
+      class="list-view-dialog"
+      style={`background: ${getListColorBackground(props.list.color)}`}
+      aria-labelledby="detail-title"
+      onClose={props.onClose}
+      onClick={(event) => {
+        if (event.target === dialog) dialog.close();
+      }}
+    >
+      <header class="list-view-heading">
         <h2 id="detail-title">{props.list.name}</h2>
-      </div>
-      <div class="list-card">
-        {props.list.items.length === 0 && (
-          <p class="panel-copy">Ta lista jest pusta. Dodaj pierwszy produkt poniżej.</p>
-        )}
+        <button
+          class="dialog-close"
+          type="button"
+          aria-label="Zamknij listę"
+          onClick={() => dialog.close()}
+        >
+          ×
+        </button>
+      </header>
+      {props.list.items.length === 0 ? (
+        <p class="panel-copy">Ta lista jest pusta.</p>
+      ) : (
         <ul class="item-list">
           <For each={props.list.items}>
             {(item: ShoppingItem) => (
               <li class="item-row">
                 <input
+                  id={`shopping-item-${item.id}`}
                   type="checkbox"
                   checked={item.checked}
-                  aria-label={`Oznacz ${item.text} jako kupione`}
                   onChange={(event) => props.onToggleItem(item.id, event.currentTarget.checked)}
                 />
-                <span class={{ "item-text": true, "is-checked": item.checked }}>
-                  {item.text}
-                </span>
-                <button
-                  class="remove-item"
-                  type="button"
-                  aria-label={`Usuń produkt ${item.text}`}
-                  onClick={() => props.onRemoveItem(item.id)}
+                <label
+                  class={{ "item-text": true, "is-checked": item.checked }}
+                  for={`shopping-item-${item.id}`}
                 >
-                  ×
-                </button>
+                  {item.text}
+                </label>
+                <span class="item-quantity-display" aria-label={`Ilość: ${item.quantity}`}>
+                  × {item.quantity}
+                </span>
               </li>
             )}
           </For>
         </ul>
-        <form class="add-item" onSubmit={submit}>
-          <input
-            ref={itemInput}
-            type="text"
-            maxlength="120"
-            placeholder="Dodaj produkt"
-            aria-label={`Dodaj produkt do listy ${props.list.name}`}
-            required
-          />
-          <button class="button button-primary button-small" type="submit">
-            Dodaj produkt
-          </button>
-        </form>
+      )}
+      <div class="actions">
+        <button class="button button-primary" type="button" onClick={props.onEdit}>
+          Edytuj listę
+        </button>
+        <button class="button button-secondary" type="button" onClick={() => dialog.close()}>
+          Zamknij
+        </button>
       </div>
-    </section>
+    </dialog>
   );
 }

@@ -12,7 +12,7 @@ Aplikacja list zakupów napisana w SolidJS 2 i hostowana na GitHub Pages. Użytk
 
 ## Konfiguracja Supabase
 
-1. W projekcie Supabase otwórz **SQL Editor**. Dla nowej bazy wykonaj zawartość pliku [supabase.sql](./supabase.sql). Dla istniejącej bazy, jeśli została utworzona przed dodaniem kolorów, wykonaj najpierw migrację [supabase-migration-list-color.sql](./supabase-migration-list-color.sql), a następnie [supabase-migration-list-sharing.sql](./supabase-migration-list-sharing.sql). Polityki RLS pozwalają właścicielowi zarządzać listą i dostępem, a zaproszonym osobom edytować listę po jej zaakceptowaniu.
+1. W projekcie Supabase otwórz **SQL Editor**. Dla nowej bazy wykonaj zawartość pliku [supabase.sql](./supabase.sql). Dla istniejącej bazy uruchom zaktualizowaną migrację [supabase-migration-list-color.sql](./supabase-migration-list-color.sql), która konwertuje dotychczasowe kolory na format HEX, a następnie [supabase-migration-list-sharing.sql](./supabase-migration-list-sharing.sql), jeśli nie była jeszcze uruchomiona. Polityki RLS pozwalają właścicielowi zarządzać listą i dostępem, a zaproszonym osobom edytować listę po jej zaakceptowaniu.
 2. W Google Cloud utwórz OAuth Client ID typu **Web application**. Dodaj do **Authorized JavaScript origins** adres strony GitHub Pages (origin bez ścieżki) i `http://localhost:5500`. Dodaj do **Authorized redirect URIs** adres callbacku Supabase: `https://tlzjelfeftvstxtszfrv.supabase.co/auth/v1/callback`.
 3. W Supabase otwórz **Authentication → Providers → Google**, włącz Google i wklej Client ID oraz Client Secret z Google Cloud.
 4. W **Authentication → URL Configuration → Redirect URLs** dodaj adres GitHub Pages aplikacji oraz `http://localhost:5500/**`. Pozostaw produkcyjny **Site URL** bez zmian.

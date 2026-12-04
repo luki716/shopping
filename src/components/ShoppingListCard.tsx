@@ -1,12 +1,13 @@
 import { Show, createMemo } from "solid-js";
 import type { ShoppingList } from "../types";
 import { formatProductCount } from "../utils/format";
+import { getListColorBackground } from "../utils/listColors";
 
 interface ShoppingListCardProps {
   list: ShoppingList;
   isOwner: boolean;
   onOpen: () => void;
-  onRename: () => void;
+  onEdit: () => void;
   onShare: () => void;
   onDelete: () => void;
 }
@@ -21,7 +22,10 @@ export default function ShoppingListCard(props: ShoppingListCardProps) {
   );
 
   return (
-    <article class={`list-tile color-${props.list.color}`}>
+    <article
+      class="list-tile"
+      style={`background: ${getListColorBackground(props.list.color)}`}
+    >
       <button
         class="tile-open"
         type="button"
@@ -32,7 +36,7 @@ export default function ShoppingListCard(props: ShoppingListCardProps) {
         <span class="tile-title">{props.list.name}</span>
         <span class="tile-count">
           {itemCount()
-            ? `${formatProductCount(itemCount())} · ${completedCount()} odhaczono`
+            ? formatProductCount(itemCount())
             : "Brak produktów"}
         </span>
         <span class="tile-progress" aria-hidden="true">
@@ -59,9 +63,9 @@ export default function ShoppingListCard(props: ShoppingListCardProps) {
         <button
           class="tile-action"
           type="button"
-          aria-label={`Zmień nazwę listy ${props.list.name}`}
-          title={`Zmień nazwę listy ${props.list.name}`}
-          onClick={props.onRename}
+          aria-label={`Edytuj listę ${props.list.name}`}
+          title={`Edytuj listę ${props.list.name}`}
+          onClick={props.onEdit}
         >
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />

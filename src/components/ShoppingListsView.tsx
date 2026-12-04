@@ -9,7 +9,7 @@ interface ShoppingListsViewProps {
   onAcceptInvitation: (invitation: ShoppingListShare) => void;
   onDeclineInvitation: (invitation: ShoppingListShare) => void;
   onOpen: (id: string) => void;
-  onRename: (list: ShoppingList) => void;
+  onEdit: (list: ShoppingList) => void;
   onShare: (list: ShoppingList) => void;
   onDelete: (id: string) => void;
 }
@@ -65,7 +65,7 @@ export default function ShoppingListsView(props: ShoppingListsViewProps) {
                 list={list}
                 isOwner={list.user_id === props.userId}
                 onOpen={() => props.onOpen(list.id)}
-                onRename={() => props.onRename(list)}
+                onEdit={() => props.onEdit(list)}
                 onShare={() => props.onShare(list)}
                 onDelete={() => props.onDelete(list.id)}
               />

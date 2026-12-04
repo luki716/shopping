@@ -3,8 +3,8 @@ import type { Session } from "@supabase/supabase-js";
 import AppHeader from "./components/AppHeader";
 import AuthPanel from "./components/AuthPanel";
 import CreateListDialog from "./components/CreateListDialog";
+import EditListDialog from "./components/EditListDialog";
 import Notice from "./components/Notice";
-import RenameListDialog from "./components/RenameListDialog";
 import ShareListDialog from "./components/ShareListDialog";
 import ShoppingListDetail from "./components/ShoppingListDetail";
 import ShoppingListsView from "./components/ShoppingListsView";
@@ -17,8 +17,8 @@ import {
   getPendingListInvitations,
   inviteToList,
   removeListShare,
-  renameShoppingList,
-  saveShoppingListItems
+  saveShoppingListItems,
+  updateShoppingList
 } from "./services/shoppingLists";
 import type {
   ListColor,
@@ -134,13 +134,22 @@ export default function App() {
     }
   }
 
-  async function renameList(id: string, name: string): Promise<string | null> {
+  async function saveListDetails(
+    id: string,
+    name: string,
+    items: ShoppingItem[],
+    color: ListColor
+  ): Promise<string | null> {
     try {
-      await renameShoppingList(id, name);
+      const previousSave = saveQueues.get(id);
+      if (previousSave) await previousSave.catch(() => undefined);
+      await updateShoppingList(id, name, items, color);
       setLists((current) =>
-        current.map((list) => list.id === id ? { ...list, name } : list)
+        current.map((list) =>
+          list.id === id ? { ...list, name, items, color } : list
+        )
       );
-      setAppMessage("Nazwa listy została zmieniona.");
+      setAppMessage("Lista została zaktualizowana.");
       return null;
     } catch (error) {
       return getErrorMessage(error);
@@ -174,16 +183,6 @@ export default function App() {
     void persistItems(listId);
   }
 
-  function addItem(text: string) {
-    const listId = selectedListId();
-    if (!listId) return;
-
-    updateItems(listId, (items) => [
-      ...items,
-      { id: crypto.randomUUID(), text, checked: false }
-    ]);
-  }
-
   function toggleItem(itemId: string, checked: boolean) {
     const listId = selectedListId();
     if (!listId) return;
@@ -191,13 +190,6 @@ export default function App() {
     updateItems(listId, (items) =>
       items.map((item) => item.id === itemId ? { ...item, checked } : item)
     );
-  }
-
-  function removeItem(itemId: string) {
-    const listId = selectedListId();
-    if (!listId) return;
-
-    updateItems(listId, (items) => items.filter((item) => item.id !== itemId));
   }
 
   async function removeList(id: string) {
@@ -269,38 +261,33 @@ export default function App() {
               onCreateList={() => setCreateListOpen(true)}
               onLogout={signOut}
             />
-            <Show
-              when={selectedList()}
-              fallback={
-                <ShoppingListsView
-                  lists={lists()}
-                  invitations={invitations()}
-                  userId={session()?.user.id ?? ""}
-                  onAcceptInvitation={(invitation) => void acceptInvitation(invitation)}
-                  onDeclineInvitation={(invitation) => void declineInvitation(invitation)}
-                  onOpen={setSelectedListId}
-                  onRename={setEditingList}
-                  onShare={setSharingList}
-                  onDelete={(id) => void removeList(id)}
-                />
-              }
-            >
+            <ShoppingListsView
+              lists={lists()}
+              invitations={invitations()}
+              userId={session()?.user.id ?? ""}
+              onAcceptInvitation={(invitation) => void acceptInvitation(invitation)}
+              onDeclineInvitation={(invitation) => void declineInvitation(invitation)}
+              onOpen={setSelectedListId}
+              onEdit={setEditingList}
+              onShare={setSharingList}
+              onDelete={(id) => void removeList(id)}
+            />
+            <Show when={selectedList()}>
               {(list) => (
                 <ShoppingListDetail
                   list={list()}
-                  onBack={() => setSelectedListId(null)}
-                  onAddItem={addItem}
+                  onClose={() => setSelectedListId(null)}
+                  onEdit={() => setEditingList(list())}
                   onToggleItem={toggleItem}
-                  onRemoveItem={removeItem}
                 />
               )}
             </Show>
             <Notice message={appNotice().message} isError={appNotice().isError} />
             <Show when={editingList()}>
               {(list) => (
-                <RenameListDialog
+                <EditListDialog
                   list={list()}
-                  onSave={renameList}
+                  onSave={saveListDetails}
                   onClose={() => setEditingList(null)}
                 />
               )}

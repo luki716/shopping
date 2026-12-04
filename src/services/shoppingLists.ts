@@ -9,18 +9,26 @@ function parseItems(value: Json): ShoppingItem[] {
   }
 
   return value.map((item) => {
+    const quantity = typeof item === "object" && item !== null && !Array.isArray(item) &&
+      "quantity" in item
+      ? item.quantity
+      : 1;
+
     if (
       typeof item !== "object" ||
       item === null ||
       Array.isArray(item) ||
       typeof item.id !== "string" ||
       typeof item.text !== "string" ||
-      typeof item.checked !== "boolean"
+      typeof item.checked !== "boolean" ||
+      typeof quantity !== "number" ||
+      !Number.isSafeInteger(quantity) ||
+      quantity < 1
     ) {
       throw new Error("Otrzymane dane produktu są nieprawidłowe.");
     }
 
-    return { id: item.id, text: item.text, checked: item.checked };
+    return { id: item.id, text: item.text, checked: item.checked, quantity };
   });
 }
 
@@ -40,7 +48,7 @@ function parseList(list: {
 }
 
 function serializeItems(items: ShoppingItem[]): Json[] {
-  return items.map(({ id, text, checked }) => ({ id, text, checked }));
+  return items.map(({ id, text, checked, quantity }) => ({ id, text, checked, quantity }));
 }
 
 export async function getShoppingLists(): Promise<ShoppingList[]> {
@@ -70,10 +78,15 @@ export async function createShoppingList(
   return parseList(data);
 }
 
-export async function renameShoppingList(id: string, name: string): Promise<void> {
+export async function updateShoppingList(
+  id: string,
+  name: string,
+  items: ShoppingItem[],
+  color: ListColor
+): Promise<void> {
   const { error } = await supabase
     .from("shopping_lists")
-    .update({ name })
+    .update({ name, items: serializeItems(items), color })
     .eq("id", id);
 
   if (error) throw error;

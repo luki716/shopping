@@ -2,6 +2,7 @@ export interface ShoppingItem {
   id: string;
   text: string;
   checked: boolean;
+  quantity: number;
 }
 
 export interface ShoppingList {
@@ -24,7 +25,7 @@ export interface ShoppingListShare {
   created_at: string;
 }
 
-export type ListColor = "sage" | "peach" | "ocean" | "lavender" | "rose" | "lemon";
+export type ListColor = string;
 
 export interface NoticeState {
   message: string;
