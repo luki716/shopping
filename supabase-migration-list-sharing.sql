@@ -98,11 +98,29 @@ create policy "Users can update their shopping lists"
   using (public.has_shopping_list_access(id))
   with check (public.has_shopping_list_access(id));
 
-drop policy if exists "Users can create their shopping lists" on public.shopping_lists;
+do $$
+declare
+  existing_policy record;
+begin
+  for existing_policy in
+    select policyname
+    from pg_policies
+    where schemaname = 'public'
+      and tablename = 'shopping_lists'
+      and cmd in ('INSERT', 'ALL')
+  loop
+    execute format(
+      'drop policy %I on public.shopping_lists',
+      existing_policy.policyname
+    );
+  end loop;
+end
+$$;
+
 create policy "Users can create their shopping lists"
   on public.shopping_lists for insert
   to authenticated
-  with check (auth.uid() = user_id);
+  with check (user_id = (select auth.uid()));
 
 drop policy if exists "Owners and invitees can view list shares" on public.shopping_list_shares;
 create policy "Owners and invitees can view list shares"
