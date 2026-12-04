@@ -58,9 +58,16 @@ export async function createShoppingList(
   items: ShoppingItem[],
   color: ListColor
 ): Promise<ShoppingList> {
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError) throw userError;
+  if (!userData.user) {
+    throw new Error("Zaloguj się ponownie, aby utworzyć listę.");
+  }
+
   const { data, error } = await supabase
     .from("shopping_lists")
     .insert({
+      user_id: userData.user.id,
       name,
       items: serializeItems(items),
       color
