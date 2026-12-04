@@ -74,6 +74,21 @@ export interface Database {
       [_ in never]: never;
     };
     Functions: {
+      create_shopping_list: {
+        Args: {
+          p_color: string;
+          p_items: Json;
+          p_name: string;
+        };
+        Returns: {
+          color: string;
+          created_at: string;
+          id: string;
+          items: Json;
+          name: string;
+          user_id: string;
+        }[];
+      };
       accept_shopping_list_invitation: {
         Args: {
           p_invitation_id: string;

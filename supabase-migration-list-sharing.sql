@@ -78,12 +78,39 @@ begin
 end;
 $$;
 
+create or replace function public.create_shopping_list(
+  p_name text,
+  p_items jsonb,
+  p_color text
+)
+returns setof public.shopping_lists
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  owner_id uuid := auth.uid();
+begin
+  if owner_id is null then
+    raise exception 'Zaloguj się ponownie, aby utworzyć listę.'
+      using errcode = '42501';
+  end if;
+
+  return query
+    insert into public.shopping_lists (user_id, name, items, color)
+    values (owner_id, p_name, p_items, p_color)
+    returning *;
+end;
+$$;
+
 revoke all on function public.is_shopping_list_owner(uuid) from public, anon;
 revoke all on function public.has_shopping_list_access(uuid) from public, anon;
 revoke all on function public.accept_shopping_list_invitation(uuid) from public, anon;
+revoke all on function public.create_shopping_list(text, jsonb, text) from public, anon, authenticated;
 grant execute on function public.is_shopping_list_owner(uuid) to authenticated;
 grant execute on function public.has_shopping_list_access(uuid) to authenticated;
 grant execute on function public.accept_shopping_list_invitation(uuid) to authenticated;
+grant execute on function public.create_shopping_list(text, jsonb, text) to authenticated;
 
 drop policy if exists "Users can view their shopping lists" on public.shopping_lists;
 create policy "Users can view their shopping lists"
