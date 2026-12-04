@@ -24,7 +24,7 @@ export default function ShoppingListCard(props: ShoppingListCardProps) {
   return (
     <article
       class="list-tile"
-      style={`background: ${getListColorBackground(props.list.color)}`}
+      style={`background: ${getListColorBackground(props.list.gradientStartColor, props.list.color)}`}
     >
       <button
         class="tile-open"

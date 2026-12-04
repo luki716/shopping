@@ -5,6 +5,8 @@ create table if not exists public.shopping_lists (
   items jsonb not null default '[]'::jsonb check (jsonb_typeof(items) = 'array'),
   color text not null default '#dcefd6'
     check (color ~ '^#[0-9A-Fa-f]{6}$'),
+  gradient_start_color text
+    check (gradient_start_color is null or gradient_start_color ~ '^#[0-9A-Fa-f]{6}$'),
   created_at timestamptz not null default now()
 );
 
@@ -92,7 +94,8 @@ $$;
 create or replace function public.create_shopping_list(
   p_name text,
   p_items jsonb,
-  p_color text
+  p_color text,
+  p_gradient_start_color text default null
 )
 returns setof public.shopping_lists
 language plpgsql
@@ -108,8 +111,8 @@ begin
   end if;
 
   return query
-    insert into public.shopping_lists (user_id, name, items, color)
-    values (owner_id, p_name, p_items, p_color)
+    insert into public.shopping_lists (user_id, name, items, color, gradient_start_color)
+    values (owner_id, p_name, p_items, p_color, p_gradient_start_color)
     returning *;
 end;
 $$;
@@ -117,11 +120,11 @@ $$;
 revoke all on function public.is_shopping_list_owner(uuid) from public, anon;
 revoke all on function public.has_shopping_list_access(uuid) from public, anon;
 revoke all on function public.accept_shopping_list_invitation(uuid) from public, anon;
-revoke all on function public.create_shopping_list(text, jsonb, text) from public, anon, authenticated;
+revoke all on function public.create_shopping_list(text, jsonb, text, text) from public, anon, authenticated;
 grant execute on function public.is_shopping_list_owner(uuid) to authenticated;
 grant execute on function public.has_shopping_list_access(uuid) to authenticated;
 grant execute on function public.accept_shopping_list_invitation(uuid) to authenticated;
-grant execute on function public.create_shopping_list(text, jsonb, text) to authenticated;
+grant execute on function public.create_shopping_list(text, jsonb, text, text) to authenticated;
 
 drop policy if exists "Users can view their shopping lists" on public.shopping_lists;
 create policy "Users can view their shopping lists"
@@ -184,6 +187,6 @@ create policy "Owners can revoke shares and invitees can decline"
 
 revoke update on public.shopping_lists from public, anon, authenticated;
 grant select, insert, delete on public.shopping_lists to authenticated;
-grant update (name, items, color) on public.shopping_lists to authenticated;
+grant update (name, items, color, gradient_start_color) on public.shopping_lists to authenticated;
 revoke all on public.shopping_list_shares from public, anon, authenticated;
 grant select, insert, delete on public.shopping_list_shares to authenticated;

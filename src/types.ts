@@ -11,6 +11,7 @@ export interface ShoppingList {
   name: string;
   items: ShoppingItem[];
   color: ListColor;
+  gradientStartColor: ListColor;
   created_at: string;
 }
 

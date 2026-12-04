@@ -1,7 +1,7 @@
 import { supabase } from "../lib/supabase";
 import type { Json } from "../lib/database.types";
 import type { ListColor, ShoppingItem, ShoppingList, ShoppingListShare } from "../types";
-import { isListColor } from "../utils/listColors";
+import { getDefaultGradientStart, isListColor } from "../utils/listColors";
 
 function parseItems(value: Json): ShoppingItem[] {
   if (!Array.isArray(value)) {
@@ -38,13 +38,25 @@ function parseList(list: {
   name: string;
   items: Json;
   color: string;
+  gradient_start_color: string | null;
   created_at: string;
 }): ShoppingList {
   if (!isListColor(list.color)) {
     throw new Error("Otrzymany kolor listy jest nieprawidłowy.");
   }
+  if (list.gradient_start_color !== null && !isListColor(list.gradient_start_color)) {
+    throw new Error("Otrzymany kolor gradientu listy jest nieprawidłowy.");
+  }
 
-  return { ...list, items: parseItems(list.items), color: list.color };
+  return {
+    id: list.id,
+    user_id: list.user_id,
+    name: list.name,
+    items: parseItems(list.items),
+    color: list.color,
+    gradientStartColor: list.gradient_start_color ?? getDefaultGradientStart(list.color),
+    created_at: list.created_at
+  };
 }
 
 function serializeItems(items: ShoppingItem[]): Json[] {
@@ -54,7 +66,7 @@ function serializeItems(items: ShoppingItem[]): Json[] {
 export async function getShoppingLists(): Promise<ShoppingList[]> {
   const { data, error } = await supabase
     .from("shopping_lists")
-    .select("id,user_id,name,items,color,created_at")
+    .select("id,user_id,name,items,color,gradient_start_color,created_at")
     .order("created_at", { ascending: false });
 
   if (error) throw error;
@@ -64,13 +76,15 @@ export async function getShoppingLists(): Promise<ShoppingList[]> {
 export async function createShoppingList(
   name: string,
   items: ShoppingItem[],
-  color: ListColor
+  startColor: ListColor,
+  endColor: ListColor
 ): Promise<ShoppingList> {
   const { data, error } = await supabase
     .rpc("create_shopping_list", {
       p_name: name,
       p_items: serializeItems(items),
-      p_color: color
+      p_color: endColor,
+      p_gradient_start_color: startColor
     })
     .single();
 
@@ -82,11 +96,17 @@ export async function updateShoppingList(
   id: string,
   name: string,
   items: ShoppingItem[],
-  color: ListColor
+  startColor: ListColor,
+  endColor: ListColor
 ): Promise<void> {
   const { error } = await supabase
     .from("shopping_lists")
-    .update({ name, items: serializeItems(items), color })
+    .update({
+      name,
+      items: serializeItems(items),
+      color: endColor,
+      gradient_start_color: startColor
+    })
     .eq("id", id);
 
   if (error) throw error;

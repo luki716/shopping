@@ -16,6 +16,7 @@ export interface Database {
           name: string;
           items: Json;
           color: string;
+          gradient_start_color: string | null;
           created_at: string;
         };
         Insert: {
@@ -24,6 +25,7 @@ export interface Database {
           name: string;
           items?: Json;
           color?: string;
+          gradient_start_color?: string | null;
           created_at?: string;
         };
         Update: {
@@ -32,6 +34,7 @@ export interface Database {
           name?: string;
           items?: Json;
           color?: string;
+          gradient_start_color?: string | null;
           created_at?: string;
         };
         Relationships: [];
@@ -77,12 +80,14 @@ export interface Database {
       create_shopping_list: {
         Args: {
           p_color: string;
+          p_gradient_start_color?: string;
           p_items: Json;
           p_name: string;
         };
         Returns: {
           color: string;
           created_at: string;
+          gradient_start_color: string | null;
           id: string;
           items: Json;
           name: string;

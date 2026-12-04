@@ -69,13 +69,18 @@ export function hueToListColor(value: number): ListColor {
   return `#${toHex(red)}${toHex(green)}${toHex(blue)}`;
 }
 
-export function getListColorBackground(value: ListColor): string {
+export function getDefaultGradientStart(value: ListColor): ListColor {
   const color = getListColorHex(value);
   const darkenChannel = (offset: number) =>
     Math.round(parseInt(color.slice(offset, offset + 2), 16) * 0.7)
       .toString(16)
       .padStart(2, "0");
-  const darkerColor = `#${darkenChannel(1)}${darkenChannel(3)}${darkenChannel(5)}`;
+  return `#${darkenChannel(1)}${darkenChannel(3)}${darkenChannel(5)}`;
+}
 
-  return `linear-gradient(135deg, ${darkerColor} 0%, ${color} 100%)`;
+export function getListColorBackground(
+  startColor: ListColor,
+  endColor: ListColor
+): string {
+  return `linear-gradient(135deg, ${getListColorHex(startColor)} 0%, ${getListColorHex(endColor)} 100%)`;
 }

@@ -122,10 +122,11 @@ export default function App() {
   async function addList(
     name: string,
     items: ShoppingItem[],
+    gradientStartColor: ListColor,
     color: ListColor
   ): Promise<string | null> {
     try {
-      const list = await createShoppingList(name, items, color);
+      const list = await createShoppingList(name, items, gradientStartColor, color);
       setLists((current) => [list, ...current]);
       setAppMessage("Lista została utworzona.");
       return null;
@@ -138,15 +139,16 @@ export default function App() {
     id: string,
     name: string,
     items: ShoppingItem[],
+    gradientStartColor: ListColor,
     color: ListColor
   ): Promise<string | null> {
     try {
       const previousSave = saveQueues.get(id);
       if (previousSave) await previousSave.catch(() => undefined);
-      await updateShoppingList(id, name, items, color);
+      await updateShoppingList(id, name, items, gradientStartColor, color);
       setLists((current) =>
         current.map((list) =>
-          list.id === id ? { ...list, name, items, color } : list
+          list.id === id ? { ...list, name, items, color, gradientStartColor } : list
         )
       );
       setAppMessage("Lista została zaktualizowana.");

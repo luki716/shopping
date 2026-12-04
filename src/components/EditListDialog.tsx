@@ -10,7 +10,8 @@ interface EditListDialogProps {
     id: string,
     name: string,
     items: ShoppingItem[],
-    color: ListColor
+    startColor: ListColor,
+    endColor: ListColor
   ) => Promise<string | null>;
   onClose: () => void;
 }
@@ -19,7 +20,12 @@ export default function EditListDialog(props: EditListDialogProps) {
   const [name, setName] = createSignal(props.list.name);
   const [itemText, setItemText] = createSignal("");
   const [items, setItems] = createSignal(props.list.items.map((item) => ({ ...item })));
-  const [color, setColor] = createSignal<ListColor>(getListColorHex(props.list.color));
+  const [startColor, setStartColor] = createSignal<ListColor>(
+    getListColorHex(props.list.gradientStartColor)
+  );
+  const [endColor, setEndColor] = createSignal<ListColor>(
+    getListColorHex(props.list.color)
+  );
   const [saving, setSaving] = createSignal(false);
   const [notice, setNotice] = createSignal("");
   let dialog!: HTMLDialogElement;
@@ -79,7 +85,8 @@ export default function EditListDialog(props: EditListDialogProps) {
         props.list.id,
         listName,
         nextItems,
-        color()
+        startColor(),
+        endColor()
       );
       if (errorMessage) {
         setNotice(`Nie udało się zapisać zmian: ${errorMessage}`);
@@ -96,7 +103,7 @@ export default function EditListDialog(props: EditListDialogProps) {
     <dialog
       ref={dialog}
       class="edit-dialog list-view-dialog list-editor-dialog"
-      style={`background: ${getListColorBackground(color())}`}
+      style={`background: ${getListColorBackground(startColor(), endColor())}`}
       aria-label="Edytuj listę"
       onClose={props.onClose}
       onCancel={(event) => {
@@ -228,9 +235,11 @@ export default function EditListDialog(props: EditListDialogProps) {
           <legend>Kolor tła</legend>
           <ListColorSlider
             id={`edit-list-color-${props.list.id}`}
-            value={color()}
+            startColor={startColor()}
+            endColor={endColor()}
             disabled={saving()}
-            onChange={setColor}
+            onStartChange={setStartColor}
+            onEndChange={setEndColor}
           />
         </fieldset>
         <Show when={notice()}>

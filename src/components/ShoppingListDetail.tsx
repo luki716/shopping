@@ -18,7 +18,7 @@ export default function ShoppingListDetail(props: ShoppingListDetailProps) {
     <dialog
       ref={dialog}
       class="list-view-dialog"
-      style={`background: ${getListColorBackground(props.list.color)}`}
+      style={`background: ${getListColorBackground(props.list.gradientStartColor, props.list.color)}`}
       aria-labelledby="detail-title"
       onClose={props.onClose}
       onClick={(event) => {

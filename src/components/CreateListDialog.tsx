@@ -1,6 +1,10 @@
 import { For, Show, createSignal, onSettled } from "solid-js";
 import type { ListColor, ShoppingItem } from "../types";
-import { DEFAULT_LIST_COLOR } from "../utils/listColors";
+import {
+  DEFAULT_LIST_COLOR,
+  getDefaultGradientStart,
+  getListColorBackground
+} from "../utils/listColors";
 import ListColorSlider from "./ListColorSlider";
 import Notice from "./Notice";
 
@@ -11,7 +15,12 @@ interface DraftItem {
 }
 
 interface CreateListDialogProps {
-  onSave: (name: string, items: ShoppingItem[], color: ListColor) => Promise<string | null>;
+  onSave: (
+    name: string,
+    items: ShoppingItem[],
+    startColor: ListColor,
+    endColor: ListColor
+  ) => Promise<string | null>;
   onClose: () => void;
 }
 
@@ -19,7 +28,10 @@ export default function CreateListDialog(props: CreateListDialogProps) {
   const [name, setName] = createSignal("");
   const [itemText, setItemText] = createSignal("");
   const [items, setItems] = createSignal<DraftItem[]>([]);
-  const [color, setColor] = createSignal<ListColor>(DEFAULT_LIST_COLOR);
+  const [startColor, setStartColor] = createSignal<ListColor>(
+    getDefaultGradientStart(DEFAULT_LIST_COLOR)
+  );
+  const [endColor, setEndColor] = createSignal<ListColor>(DEFAULT_LIST_COLOR);
   const [saving, setSaving] = createSignal(false);
   const [notice, setNotice] = createSignal("");
   let dialog!: HTMLDialogElement;
@@ -53,7 +65,8 @@ export default function CreateListDialog(props: CreateListDialogProps) {
     return name() !== "" ||
       itemText() !== "" ||
       items().length > 0 ||
-      color() !== DEFAULT_LIST_COLOR;
+      startColor() !== getDefaultGradientStart(DEFAULT_LIST_COLOR) ||
+      endColor() !== DEFAULT_LIST_COLOR;
   }
 
   async function save() {
@@ -76,7 +89,8 @@ export default function CreateListDialog(props: CreateListDialogProps) {
       const errorMessage = await props.onSave(
         listName,
         allItems.map((item) => ({ ...item, checked: false })),
-        color()
+        startColor(),
+        endColor()
       );
       if (errorMessage) {
         setNotice(`Nie udało się utworzyć listy: ${errorMessage}`);
@@ -104,6 +118,7 @@ export default function CreateListDialog(props: CreateListDialogProps) {
     <dialog
       ref={dialog}
       class="create-list-dialog"
+      style={`background: ${getListColorBackground(startColor(), endColor())}`}
       aria-labelledby="create-list-title"
       onClose={props.onClose}
       onCancel={(event) => {
@@ -225,9 +240,11 @@ export default function CreateListDialog(props: CreateListDialogProps) {
           <legend>Kolor tła</legend>
           <ListColorSlider
             id="new-list-color"
-            value={color()}
+            startColor={startColor()}
+            endColor={endColor()}
             disabled={saving()}
-            onChange={setColor}
+            onStartChange={setStartColor}
+            onEndChange={setEndColor}
           />
         </fieldset>
         <Show when={notice()}>
