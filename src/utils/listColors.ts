@@ -72,7 +72,7 @@ export function hueToListColor(value: number): ListColor {
 export function getListColorBackground(value: ListColor): string {
   const color = getListColorHex(value);
   const darkenChannel = (offset: number) =>
-    Math.round(parseInt(color.slice(offset, offset + 2), 16) * 0.88)
+    Math.round(parseInt(color.slice(offset, offset + 2), 16) * 0.7)
       .toString(16)
       .padStart(2, "0");
   const darkerColor = `#${darkenChannel(1)}${darkenChannel(3)}${darkenChannel(5)}`;

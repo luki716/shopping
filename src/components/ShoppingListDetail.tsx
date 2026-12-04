@@ -27,14 +27,30 @@ export default function ShoppingListDetail(props: ShoppingListDetailProps) {
     >
       <header class="list-view-heading">
         <h2 id="detail-title">{props.list.name}</h2>
-        <button
-          class="dialog-close"
-          type="button"
-          aria-label="Zamknij listę"
-          onClick={() => dialog.close()}
-        >
-          ×
-        </button>
+        <div class="list-view-heading-actions">
+          <button
+            class="tile-action"
+            type="button"
+            aria-label={`Edytuj listę ${props.list.name}`}
+            title="Edytuj listę"
+            onClick={props.onEdit}
+          >
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+            </svg>
+          </button>
+          <button
+            class="tile-action dialog-close"
+            type="button"
+            aria-label="Zamknij listę"
+            title="Zamknij"
+            onClick={() => dialog.close()}
+          >
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m18 6-12 12M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
       </header>
       {props.list.items.length === 0 ? (
         <p class="panel-copy">Ta lista jest pusta.</p>
@@ -63,14 +79,6 @@ export default function ShoppingListDetail(props: ShoppingListDetailProps) {
           </For>
         </ul>
       )}
-      <div class="actions">
-        <button class="button button-primary" type="button" onClick={props.onEdit}>
-          Edytuj listę
-        </button>
-        <button class="button button-secondary" type="button" onClick={() => dialog.close()}>
-          Zamknij
-        </button>
-      </div>
     </dialog>
   );
 }
