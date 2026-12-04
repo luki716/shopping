@@ -64,7 +64,7 @@ export async function createShoppingList(
       name,
       items: serializeItems(items),
       color
-    })
+    }, { defaultToNull: false })
     .select("id,user_id,name,items,color,created_at")
     .single();
 
