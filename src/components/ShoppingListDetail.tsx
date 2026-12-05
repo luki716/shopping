@@ -37,12 +37,12 @@ export default function ShoppingListDetail(props: ShoppingListDetailProps) {
 
   function sortModeLabel(): string {
     if (sortMode() === "descending") {
-      return "Sortowanie malejące: odhaczone najpierw. Kliknij, aby sortować rosnąco.";
+      return "Odhaczone na górze";
     }
     if (sortMode() === "ascending") {
-      return "Sortowanie rosnące: nieodhaczone najpierw. Kliknij, aby wyłączyć sortowanie.";
+      return "Odhaczone na dole";
     }
-    return "Sortowanie wyłączone. Kliknij, aby sortować malejąco.";
+    return "Brak sortowania";
   }
 
   function getAuthorLabel(email?: string): string {

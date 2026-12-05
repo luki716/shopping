@@ -558,10 +558,12 @@
 
       .list-view-dialog {
         position: relative;
+        display: flex;
+        flex-direction: column;
         width: min(100% - 2rem, 560px);
         max-height: min(90vh, 780px);
         padding: clamp(1.25rem, 4vw, 2rem);
-        overflow-y: auto;
+        overflow: hidden;
         border: 1px solid #e1e8dd;
         border-radius: 20px;
         color: inherit;
@@ -569,31 +571,36 @@
       }
 
       .list-view-dialog,
-      .draft-items {
+      .draft-items,
+      .list-view-dialog > .item-list {
         scrollbar-color: #73995e transparent;
         scrollbar-width: thin;
       }
 
       .list-view-dialog::-webkit-scrollbar,
-      .draft-items::-webkit-scrollbar {
+      .draft-items::-webkit-scrollbar,
+      .list-view-dialog > .item-list::-webkit-scrollbar {
         width: 0.7rem;
       }
 
       .list-view-dialog::-webkit-scrollbar-track,
-      .draft-items::-webkit-scrollbar-track {
+      .draft-items::-webkit-scrollbar-track,
+      .list-view-dialog > .item-list::-webkit-scrollbar-track {
         border-radius: 999px;
         background: transparent;
       }
 
       .list-view-dialog::-webkit-scrollbar-thumb,
-      .draft-items::-webkit-scrollbar-thumb {
+      .draft-items::-webkit-scrollbar-thumb,
+      .list-view-dialog > .item-list::-webkit-scrollbar-thumb {
         border: 2px solid transparent;
         border-radius: 999px;
         background: linear-gradient(180deg, #b8d7a8, #58804d) padding-box;
       }
 
       .list-view-dialog::-webkit-scrollbar-thumb:hover,
-      .draft-items::-webkit-scrollbar-thumb:hover {
+      .draft-items::-webkit-scrollbar-thumb:hover,
+      .list-view-dialog > .item-list::-webkit-scrollbar-thumb:hover {
         background: linear-gradient(180deg, #a5ca93, #426d3c) padding-box;
       }
 
@@ -653,6 +660,14 @@
 
       .list-view-dialog .item-list {
         margin-bottom: 1rem;
+      }
+
+      .list-view-dialog > .item-list {
+        min-height: 0;
+        flex: 1;
+        margin-bottom: 0;
+        padding-right: 0.75rem;
+        overflow-y: auto;
       }
 
       .items-sort-toolbar {
@@ -1174,7 +1189,7 @@
         }
 
         .lists {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+          grid-template-columns: minmax(0, 1fr);
         }
 
         .app-header {
