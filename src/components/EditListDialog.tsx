@@ -58,6 +58,12 @@ export default function EditListDialog(props: EditListDialogProps) {
     );
   }
 
+  function changeItemText(itemId: string, text: string) {
+    setItems((current) =>
+      current.map((item) => item.id === itemId ? { ...item, text } : item)
+    );
+  }
+
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     const listName = name().trim();
@@ -67,7 +73,14 @@ export default function EditListDialog(props: EditListDialogProps) {
       return;
     }
 
-    const nextItems = [...items()];
+    const nextItems = items().map((item) => ({ ...item, text: item.text.trim() }));
+    const emptyItem = nextItems.find((item) => !item.text);
+    if (emptyItem) {
+      setNotice("Nazwa produktu nie może być pusta.");
+      dialog.querySelector<HTMLInputElement>(`#edit-list-item-${emptyItem.id}`)?.focus();
+      return;
+    }
+
     const pendingItem = itemText().trim();
     if (pendingItem) {
       nextItems.push({
@@ -193,7 +206,19 @@ export default function EditListDialog(props: EditListDialogProps) {
             <For each={items()}>
               {(item) => (
                 <li class="item-row draft-item">
-                  <span class="item-text">{item.text}</span>
+                  <input
+                    id={`edit-list-item-${item.id}`}
+                    class="draft-item-text"
+                    type="text"
+                    maxlength="120"
+                    required
+                    value={item.text}
+                    aria-label={`Nazwa produktu ${item.text}`}
+                    disabled={saving()}
+                    onInput={(event) =>
+                      changeItemText(item.id, event.currentTarget.value)
+                    }
+                  />
                   <input
                     class="item-quantity"
                     type="number"
