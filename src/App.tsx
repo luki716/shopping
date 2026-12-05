@@ -2,6 +2,7 @@ import { Show, createSignal, onSettled } from "solid-js";
 import type { Session } from "@supabase/supabase-js";
 import AppHeader from "./components/AppHeader";
 import AuthPanel from "./components/AuthPanel";
+import ConfirmDeleteListDialog from "./components/ConfirmDeleteListDialog";
 import CreateListDialog from "./components/CreateListDialog";
 import EditListDialog from "./components/EditListDialog";
 import Notice from "./components/Notice";
@@ -46,6 +47,7 @@ export default function App() {
   const [selectedListId, setSelectedListId] = createSignal<string | null>(null);
   const [editingList, setEditingList] = createSignal<ShoppingList | null>(null);
   const [sharingList, setSharingList] = createSignal<ShoppingList | null>(null);
+  const [pendingDeleteListId, setPendingDeleteListId] = createSignal<string | null>(null);
   const [createListOpen, setCreateListOpen] = createSignal(false);
   const [contactsDialogOpen, setContactsDialogOpen] = createSignal(false);
   const [authNotice, setAuthNotice] = createSignal<NoticeState>(emptyNotice);
@@ -239,7 +241,6 @@ export default function App() {
   }
 
   async function removeList(id: string) {
-    if (!window.confirm("Czy na pewno chcesz usunąć tę listę?")) return;
     try {
       await deleteShoppingList(id);
       setLists((current) => current.filter((list) => list.id !== id));
@@ -374,7 +375,7 @@ export default function App() {
               onOpen={setSelectedListId}
               onEdit={setEditingList}
               onShare={setSharingList}
-              onDelete={(id) => void removeList(id)}
+              onDelete={setPendingDeleteListId}
             />
             <Show when={selectedList()}>
               {(list) => (
@@ -427,6 +428,18 @@ export default function App() {
                 onSave={addList}
                 onClose={() => setCreateListOpen(false)}
               />
+            </Show>
+            <Show when={pendingDeleteListId()}>
+              {(id) => (
+                <ConfirmDeleteListDialog
+                  onDelete={() => {
+                    const listId = id();
+                    setPendingDeleteListId(null);
+                    void removeList(listId);
+                  }}
+                  onCancel={() => setPendingDeleteListId(null)}
+                />
+              )}
             </Show>
           </section>
         </Show>
