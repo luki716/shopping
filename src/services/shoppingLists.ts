@@ -1,6 +1,12 @@
 import { supabase } from "../lib/supabase";
 import type { Json } from "../lib/database.types";
-import type { ListColor, ShoppingItem, ShoppingList, ShoppingListShare } from "../types";
+import type {
+  ListColor,
+  SavedContact,
+  ShoppingItem,
+  ShoppingList,
+  ShoppingListShare
+} from "../types";
 import { getDefaultGradientStart, isListColor } from "../utils/listColors";
 
 function parseItems(value: Json): ShoppingItem[] {
@@ -13,6 +19,10 @@ function parseItems(value: Json): ShoppingItem[] {
       "quantity" in item
       ? item.quantity
       : 1;
+    const addedBy = typeof item === "object" && item !== null && !Array.isArray(item) &&
+      "addedBy" in item
+      ? item.addedBy
+      : undefined;
 
     if (
       typeof item !== "object" ||
@@ -23,12 +33,19 @@ function parseItems(value: Json): ShoppingItem[] {
       typeof item.checked !== "boolean" ||
       typeof quantity !== "number" ||
       !Number.isSafeInteger(quantity) ||
-      quantity < 1
+      quantity < 1 ||
+      (addedBy !== undefined && typeof addedBy !== "string")
     ) {
       throw new Error("Otrzymane dane produktu są nieprawidłowe.");
     }
 
-    return { id: item.id, text: item.text, checked: item.checked, quantity };
+    return {
+      id: item.id,
+      text: item.text,
+      checked: item.checked,
+      quantity,
+      ...(typeof addedBy === "string" ? { addedBy } : {})
+    };
   });
 }
 
@@ -60,7 +77,13 @@ function parseList(list: {
 }
 
 function serializeItems(items: ShoppingItem[]): Json[] {
-  return items.map(({ id, text, checked, quantity }) => ({ id, text, checked, quantity }));
+  return items.map(({ id, text, checked, quantity, addedBy }) => ({
+    id,
+    text,
+    checked,
+    quantity,
+    ...(addedBy !== undefined ? { addedBy } : {})
+  }));
 }
 
 export async function getShoppingLists(): Promise<ShoppingList[]> {
@@ -191,6 +214,89 @@ export async function removeListShare(shareId: string): Promise<void> {
     .from("shopping_list_shares")
     .delete()
     .eq("id", shareId);
+
+  if (error) throw error;
+}
+
+export async function getSavedContacts(): Promise<SavedContact[]> {
+  const { data, error } = await supabase
+    .from("shopping_list_contacts")
+    .select("id,user_id,name,email,position,created_at")
+    .order("position", { ascending: true })
+    .order("name", { ascending: true });
+
+  if (error) throw error;
+  return data;
+}
+
+export async function createContact(name: string, email: string): Promise<SavedContact> {
+  const normalizedName = name.trim();
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!normalizedName) throw new Error("Wpisz nazwę kontaktu.");
+  if (!normalizedEmail) throw new Error("Wpisz adres e-mail kontaktu.");
+
+  const { data: lastContact, error: positionError } = await supabase
+    .from("shopping_list_contacts")
+    .select("position")
+    .order("position", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (positionError) throw positionError;
+
+  const { data, error } = await supabase
+    .from("shopping_list_contacts")
+    .insert({
+      name: normalizedName,
+      email: normalizedEmail,
+      position: (lastContact?.position ?? -1) + 1
+    })
+    .select("id,user_id,name,email,position,created_at")
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function updateContact(
+  contactId: string,
+  name: string,
+  email: string
+): Promise<SavedContact> {
+  const normalizedName = name.trim();
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!normalizedName) throw new Error("Wpisz nazwę kontaktu.");
+  if (!normalizedEmail) throw new Error("Wpisz adres e-mail kontaktu.");
+
+  const { data, error } = await supabase
+    .from("shopping_list_contacts")
+    .update({ name: normalizedName, email: normalizedEmail })
+    .eq("id", contactId)
+    .select("id,user_id,name,email,position,created_at")
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function reorderContacts(contacts: SavedContact[]): Promise<void> {
+  if (!contacts.length) return;
+
+  const { error } = await supabase
+    .from("shopping_list_contacts")
+    .upsert(
+      contacts.map((contact, position) => ({ ...contact, position })),
+      { onConflict: "id" }
+    );
+
+  if (error) throw error;
+}
+
+export async function deleteContact(contactId: string): Promise<void> {
+  const { error } = await supabase
+    .from("shopping_list_contacts")
+    .delete()
+    .eq("id", contactId);
 
   if (error) throw error;
 }

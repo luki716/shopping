@@ -4,10 +4,13 @@ interface AppHeaderProps {
   email: string;
   canCreateList: boolean;
   onCreateList: () => void;
+  onManageContacts: () => void;
   onLogout: () => void;
 }
 
 export default function AppHeader(props: AppHeaderProps) {
+  let userMenu!: HTMLDetailsElement;
+
   return (
     <header class="app-header">
       <div class="heading-actions">
@@ -28,7 +31,7 @@ export default function AppHeader(props: AppHeaderProps) {
       </div>
       <div class="account">
         <span>{props.email}</span>
-        <details class="user-menu">
+        <details ref={userMenu} class="user-menu">
           <summary class="user-menu-trigger" aria-label="Menu użytkownika" title="Menu użytkownika">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="8" r="3.5" />
@@ -36,6 +39,15 @@ export default function AppHeader(props: AppHeaderProps) {
             </svg>
           </summary>
           <div class="user-menu-dropdown">
+            <button
+              type="button"
+              onClick={() => {
+                userMenu.open = false;
+                props.onManageContacts();
+              }}
+            >
+              Zapisane osoby
+            </button>
             <button type="button" onClick={props.onLogout}>Wyloguj</button>
           </div>
         </details>

@@ -133,7 +133,8 @@
 
       input[type="email"],
       input[type="password"],
-      input[type="text"] {
+      input[type="text"],
+      select {
         width: 100%;
         min-height: 46px;
         padding: 0.65rem 0.8rem;
@@ -145,6 +146,11 @@
       }
 
       input:focus-visible {
+        border-color: #58804d;
+        box-shadow: 0 0 0 3px rgb(88 128 77 / 15%);
+      }
+
+      select:focus-visible {
         border-color: #58804d;
         box-shadow: 0 0 0 3px rgb(88 128 77 / 15%);
       }
@@ -605,6 +611,12 @@
         overflow-y: auto;
       }
 
+      .contact-manager-dialog {
+        width: min(100% - 2rem, 520px);
+        max-height: min(90vh, 720px);
+        overflow-y: auto;
+      }
+
       .edit-dialog::backdrop,
       .create-list-dialog::backdrop,
       .list-view-dialog::backdrop {
@@ -628,6 +640,80 @@
 
       .share-dialog > .panel-copy {
         margin-top: 0;
+      }
+
+      .contact-manager-dialog > h2 {
+        margin-bottom: 0.75rem;
+      }
+
+      .contact-select-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .contact-select-row select {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .contact-manager-trigger {
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        border: 1px solid #e1e8dd;
+        background: #fff;
+      }
+
+      .contact-manager-form .field {
+        margin: 0.75rem 0;
+      }
+
+      .contact-manager-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .contact-manager-list {
+        margin-top: 1.25rem;
+      }
+
+      .contact-manager-list ul {
+        display: grid;
+        gap: 0.65rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .contact-manager-list li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding: 0.75rem;
+        border: 1px solid #e1e8dd;
+        border-radius: 12px;
+      }
+
+      .contact-manager-info {
+        display: grid;
+        gap: 0.2rem;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .contact-manager-info span {
+        color: #68756b;
+        font-size: 0.8rem;
+      }
+
+      .contact-manager-actions {
+        display: flex;
+        gap: 0.2rem;
+        flex: 0 0 auto;
       }
 
       .share-members {
@@ -849,6 +935,23 @@
         accent-color: #58804d;
       }
 
+      .item-description {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .item-description .item-text {
+        display: block;
+      }
+
+      .item-added-by {
+        display: block;
+        margin-top: 0.1rem;
+        color: #68756b;
+        font-size: 0.75rem;
+        overflow-wrap: anywhere;
+      }
+
       .item-quantity {
         width: 4.5rem;
         min-height: 38px;
@@ -939,6 +1042,10 @@
         .shell {
           width: min(100% - 1.25rem, 760px);
           padding-top: 2rem;
+        }
+
+        .lists {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
         .app-header {

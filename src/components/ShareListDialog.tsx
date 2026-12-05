@@ -1,18 +1,21 @@
 import { For, Show, createSignal, onSettled } from "solid-js";
-import type { ShoppingList, ShoppingListShare } from "../types";
+import type { SavedContact, ShoppingList, ShoppingListShare } from "../types";
 import { getListShares } from "../services/shoppingLists";
 import { getErrorMessage } from "../utils/format";
 
 interface ShareListDialogProps {
   list: ShoppingList;
   userEmail: string;
+  contacts: SavedContact[];
   onInvite: (list: ShoppingList, email: string) => Promise<string | null>;
   onRevoke: (share: ShoppingListShare) => Promise<string | null>;
+  onManageContacts: () => void;
   onClose: () => void;
 }
 
 export default function ShareListDialog(props: ShareListDialogProps) {
   const [shares, setShares] = createSignal<ShoppingListShare[]>([]);
+  const [recipientEmail, setRecipientEmail] = createSignal("");
   const [loading, setLoading] = createSignal(true);
   const [saving, setSaving] = createSignal(false);
   const [notice, setNotice] = createSignal("");
@@ -42,7 +45,7 @@ export default function ShareListDialog(props: ShareListDialogProps) {
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
-    const email = emailInput.value.trim().toLowerCase();
+    const email = recipientEmail().trim().toLowerCase();
     if (email === props.userEmail.trim().toLowerCase()) {
       setNotice("Ta lista jest już dostępna dla Twojego konta.");
       return;
@@ -57,7 +60,7 @@ export default function ShareListDialog(props: ShareListDialogProps) {
         return;
       }
 
-      emailInput.value = "";
+      setRecipientEmail("");
       const refreshError = await refreshShares();
       setNotice(
         refreshError
@@ -113,6 +116,39 @@ export default function ShareListDialog(props: ShareListDialogProps) {
       <p class="panel-copy">„{props.list.name}”</p>
       <form onSubmit={submit}>
         <div class="field">
+          <label for="share-contact">Osoba do zaproszenia</label>
+          <div class="contact-select-row">
+            <select
+              id="share-contact"
+              value={recipientEmail()}
+              disabled={saving()}
+              onChange={(event) => setRecipientEmail(event.currentTarget.value)}
+            >
+              <option value="">Wybierz osobę albo wpisz nowy adres</option>
+              <For each={props.contacts}>
+                {(contact) => (
+                  <option value={contact.email}>
+                    {contact.name} — {contact.email}
+                  </option>
+                )}
+              </For>
+            </select>
+            <button
+              class="tile-action contact-manager-trigger"
+              type="button"
+              aria-label="Zarządzaj zapisanymi osobami"
+              title="Zarządzaj zapisanymi osobami"
+              onClick={props.onManageContacts}
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <circle cx="9" cy="10" r="2" />
+                <path d="M5.5 17a3.5 3.5 0 0 1 7 0m3-7h3m-3 4h3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="field">
           <label for="share-email">Adres e-mail konta Google</label>
           <input
             ref={emailInput}
@@ -122,7 +158,9 @@ export default function ShareListDialog(props: ShareListDialogProps) {
             autocomplete="email"
             placeholder="adres@example.com"
             required
+            value={recipientEmail()}
             disabled={saving()}
+            onInput={(event) => setRecipientEmail(event.currentTarget.value)}
           />
         </div>
         <button class="button button-primary" type="submit" disabled={saving()}>

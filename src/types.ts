@@ -3,6 +3,7 @@ export interface ShoppingItem {
   text: string;
   checked: boolean;
   quantity: number;
+  addedBy?: string;
 }
 
 export interface ShoppingList {
@@ -23,6 +24,15 @@ export interface ShoppingListShare {
   invited_by: string;
   accepted_by: string | null;
   accepted_at: string | null;
+  created_at: string;
+}
+
+export interface SavedContact {
+  id: string;
+  user_id: string;
+  name: string;
+  email: string;
+  position: number;
   created_at: string;
 }
 

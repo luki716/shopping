@@ -1,9 +1,10 @@
 import { For, onSettled } from "solid-js";
-import type { ShoppingItem, ShoppingList } from "../types";
+import type { SavedContact, ShoppingItem, ShoppingList } from "../types";
 import { getListColorBackground } from "../utils/listColors";
 
 interface ShoppingListDetailProps {
   list: ShoppingList;
+  contacts: SavedContact[];
   onClose: () => void;
   onEdit: () => void;
   onToggleItem: (id: string, checked: boolean) => void;
@@ -11,6 +12,13 @@ interface ShoppingListDetailProps {
 
 export default function ShoppingListDetail(props: ShoppingListDetailProps) {
   let dialog!: HTMLDialogElement;
+
+  function getAuthorLabel(email?: string): string {
+    if (!email) return "nieznanego użytkownika";
+    return props.contacts.find(
+      (contact) => contact.email.toLowerCase() === email.toLowerCase()
+    )?.name ?? email;
+  }
 
   onSettled(() => dialog.showModal());
 
@@ -65,12 +73,17 @@ export default function ShoppingListDetail(props: ShoppingListDetailProps) {
                   checked={item.checked}
                   onChange={(event) => props.onToggleItem(item.id, event.currentTarget.checked)}
                 />
-                <label
-                  class={{ "item-text": true, "is-checked": item.checked }}
-                  for={`shopping-item-${item.id}`}
-                >
-                  {item.text}
-                </label>
+                <div class="item-description">
+                  <label
+                    class={{ "item-text": true, "is-checked": item.checked }}
+                    for={`shopping-item-${item.id}`}
+                  >
+                    {item.text}
+                  </label>
+                  <small class="item-added-by">
+                    {getAuthorLabel(item.addedBy)}
+                  </small>
+                </div>
                 <span class="item-quantity-display" aria-label={`Ilość: ${item.quantity}`}>
                   × {item.quantity}
                 </span>

@@ -5,6 +5,7 @@ import AuthPanel from "./components/AuthPanel";
 import CreateListDialog from "./components/CreateListDialog";
 import EditListDialog from "./components/EditListDialog";
 import Notice from "./components/Notice";
+import SavedContactsDialog from "./components/SavedContactsDialog";
 import ShareListDialog from "./components/ShareListDialog";
 import ShoppingListDetail from "./components/ShoppingListDetail";
 import ShoppingListsView from "./components/ShoppingListsView";
@@ -12,17 +13,23 @@ import { supabase } from "./lib/supabase";
 import {
   acceptListInvitation,
   createShoppingList,
+  createContact as createSavedContact,
+  deleteContact,
   deleteShoppingList,
-  getShoppingLists,
   getPendingListInvitations,
+  getSavedContacts,
+  getShoppingLists,
   inviteToList,
   removeListShare,
+  reorderContacts as saveContactOrder,
   saveShoppingListItems,
+  updateContact as updateSavedContact,
   updateShoppingList
 } from "./services/shoppingLists";
 import type {
   ListColor,
   NoticeState,
+  SavedContact,
   ShoppingItem,
   ShoppingList,
   ShoppingListShare
@@ -34,11 +41,13 @@ const emptyNotice: NoticeState = { message: "", isError: false };
 export default function App() {
   const [session, setSession] = createSignal<Session | null>(null);
   const [lists, setLists] = createSignal<ShoppingList[]>([]);
+  const [contacts, setContacts] = createSignal<SavedContact[]>([]);
   const [invitations, setInvitations] = createSignal<ShoppingListShare[]>([]);
   const [selectedListId, setSelectedListId] = createSignal<string | null>(null);
   const [editingList, setEditingList] = createSignal<ShoppingList | null>(null);
   const [sharingList, setSharingList] = createSignal<ShoppingList | null>(null);
   const [createListOpen, setCreateListOpen] = createSignal(false);
+  const [contactsDialogOpen, setContactsDialogOpen] = createSignal(false);
   const [authNotice, setAuthNotice] = createSignal<NoticeState>(emptyNotice);
   const [appNotice, setAppNotice] = createSignal<NoticeState>(emptyNotice);
   const [loading, setLoading] = createSignal(true);
@@ -55,6 +64,11 @@ export default function App() {
     setAppNotice({ message, isError });
   }
 
+  function getCurrentAuthor(): string | undefined {
+    const user = session()?.user;
+    return user?.email ?? user?.id;
+  }
+
   async function loadLists(userEmail: string | null = session()?.user.email ?? null) {
     setAppMessage("Wczytywanie list…");
     try {
@@ -64,6 +78,13 @@ export default function App() {
       ]);
       setLists(nextLists);
       setInvitations(nextInvitations);
+      try {
+        setContacts(await getSavedContacts());
+      } catch (error) {
+        setContacts([]);
+        setAppMessage(`Nie udało się wczytać kontaktów: ${getErrorMessage(error)}`, true);
+        return;
+      }
       setAppMessage("");
     } catch (error) {
       setAppMessage(getErrorMessage(error), true);
@@ -109,10 +130,12 @@ export default function App() {
       if (error) throw error;
       setSession(null);
       setLists([]);
+      setContacts([]);
       setInvitations([]);
       setSelectedListId(null);
       setEditingList(null);
       setSharingList(null);
+      setContactsDialogOpen(false);
       setAuthMessage("Wylogowano.");
     } catch (error) {
       setAppMessage(`Nie udało się wylogować: ${getErrorMessage(error)}`, true);
@@ -126,7 +149,17 @@ export default function App() {
     color: ListColor
   ): Promise<string | null> {
     try {
-      const list = await createShoppingList(name, items, gradientStartColor, color);
+      const author = getCurrentAuthor();
+      const attributedItems = items.map((item) => ({
+        ...item,
+        ...(author ? { addedBy: author } : {})
+      }));
+      const list = await createShoppingList(
+        name,
+        attributedItems,
+        gradientStartColor,
+        color
+      );
       setLists((current) => [list, ...current]);
       setAppMessage("Lista została utworzona.");
       return null;
@@ -145,10 +178,21 @@ export default function App() {
     try {
       const previousSave = saveQueues.get(id);
       if (previousSave) await previousSave.catch(() => undefined);
-      await updateShoppingList(id, name, items, gradientStartColor, color);
+      const existingItemIds = new Set(
+        lists().find((list) => list.id === id)?.items.map((item) => item.id) ?? []
+      );
+      const author = getCurrentAuthor();
+      const attributedItems = items.map((item) =>
+        existingItemIds.has(item.id) || !author
+          ? item
+          : { ...item, addedBy: author }
+      );
+      await updateShoppingList(id, name, attributedItems, gradientStartColor, color);
       setLists((current) =>
         current.map((list) =>
-          list.id === id ? { ...list, name, items, color, gradientStartColor } : list
+          list.id === id
+            ? { ...list, name, items: attributedItems, color, gradientStartColor }
+            : list
         )
       );
       setAppMessage("Lista została zaktualizowana.");
@@ -246,6 +290,63 @@ export default function App() {
     }
   }
 
+  async function addContact(name: string, email: string): Promise<string | null> {
+    try {
+      const contact = await createSavedContact(name, email);
+      setContacts((current) =>
+        [...current, contact].sort((left, right) => left.position - right.position)
+      );
+      setAppMessage(`Zapisano kontakt „${contact.name}”.`);
+      return null;
+    } catch (error) {
+      return getErrorMessage(error);
+    }
+  }
+
+  async function editContact(
+    contactId: string,
+    name: string,
+    email: string
+  ): Promise<string | null> {
+    try {
+      const contact = await updateSavedContact(contactId, name, email);
+      setContacts((current) =>
+        current.map((entry) => entry.id === contactId ? contact : entry)
+          .sort((left, right) => left.position - right.position)
+      );
+      setAppMessage(`Zaktualizowano kontakt „${contact.name}”.`);
+      return null;
+    } catch (error) {
+      return getErrorMessage(error);
+    }
+  }
+
+  async function removeContact(contact: SavedContact): Promise<string | null> {
+    try {
+      await deleteContact(contact.id);
+      setContacts((current) => current.filter((entry) => entry.id !== contact.id));
+      setAppMessage(`Usunięto kontakt „${contact.name}”.`);
+      return null;
+    } catch (error) {
+      return getErrorMessage(error);
+    }
+  }
+
+  async function changeContactOrder(orderedContacts: SavedContact[]): Promise<string | null> {
+    const updatedContacts = orderedContacts.map((contact, position) => ({
+      ...contact,
+      position
+    }));
+    try {
+      await saveContactOrder(updatedContacts);
+      setContacts(updatedContacts);
+      setAppMessage("Zapisano kolejność kontaktów.");
+      return null;
+    } catch (error) {
+      return getErrorMessage(error);
+    }
+  }
+
   return (
     <main class={session() ? "shell" : "shell login-shell"}>
       <Show
@@ -261,6 +362,7 @@ export default function App() {
               email={session()?.user.email ?? ""}
               canCreateList={!selectedList()}
               onCreateList={() => setCreateListOpen(true)}
+              onManageContacts={() => setContactsDialogOpen(true)}
               onLogout={signOut}
             />
             <ShoppingListsView
@@ -278,6 +380,7 @@ export default function App() {
               {(list) => (
                 <ShoppingListDetail
                   list={list()}
+                  contacts={contacts()}
                   onClose={() => setSelectedListId(null)}
                   onEdit={() => setEditingList(list())}
                   onToggleItem={toggleItem}
@@ -299,11 +402,23 @@ export default function App() {
                 <ShareListDialog
                   list={list()}
                   userEmail={session()?.user.email ?? ""}
+                  contacts={contacts()}
                   onInvite={inviteCollaborator}
                   onRevoke={revokeCollaborator}
+                  onManageContacts={() => setContactsDialogOpen(true)}
                   onClose={() => setSharingList(null)}
                 />
               )}
+            </Show>
+            <Show when={contactsDialogOpen()}>
+              <SavedContactsDialog
+                contacts={contacts()}
+                onCreate={addContact}
+                onUpdate={editContact}
+                onDelete={removeContact}
+                onReorder={changeContactOrder}
+                onClose={() => setContactsDialogOpen(false)}
+              />
             </Show>
             <Show when={createListOpen()}>
               <CreateListDialog
