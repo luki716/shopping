@@ -381,6 +381,8 @@ export default function App() {
                 <ShoppingListDetail
                   list={list()}
                   contacts={contacts()}
+                  currentUserEmail={session()?.user.email ?? ""}
+                  currentUserId={session()?.user.id ?? ""}
                   onClose={() => setSelectedListId(null)}
                   onEdit={() => setEditingList(list())}
                   onToggleItem={toggleItem}

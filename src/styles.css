@@ -568,10 +568,41 @@
         box-shadow: 0 24px 70px rgb(24 39 29 / 25%);
       }
 
+      .list-view-dialog,
+      .draft-items {
+        scrollbar-color: #73995e transparent;
+        scrollbar-width: thin;
+      }
+
+      .list-view-dialog::-webkit-scrollbar,
+      .draft-items::-webkit-scrollbar {
+        width: 0.7rem;
+      }
+
+      .list-view-dialog::-webkit-scrollbar-track,
+      .draft-items::-webkit-scrollbar-track {
+        border-radius: 999px;
+        background: transparent;
+      }
+
+      .list-view-dialog::-webkit-scrollbar-thumb,
+      .draft-items::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: 999px;
+        background: linear-gradient(180deg, #b8d7a8, #58804d) padding-box;
+      }
+
+      .list-view-dialog::-webkit-scrollbar-thumb:hover,
+      .draft-items::-webkit-scrollbar-thumb:hover {
+        background: linear-gradient(180deg, #a5ca93, #426d3c) padding-box;
+      }
+
       .list-editor-dialog {
+        display: flex;
+        flex-direction: column;
         width: min(100% - 2rem, 520px);
         max-height: min(90vh, 780px);
-        overflow-y: auto;
+        overflow: hidden;
       }
 
       .list-view-heading {
@@ -624,10 +655,38 @@
         margin-bottom: 1rem;
       }
 
+      .items-sort-toolbar {
+        display: flex;
+        justify-content: flex-start;
+        margin-bottom: 0.5rem;
+      }
+
+      .items-sort-toggle {
+        justify-items: start;
+        border: 1px solid #e1e8dd;
+        background: rgb(255 255 255 / 84%);
+        color: #426d3c;
+      }
+
       .create-list-dialog {
+        display: flex;
+        flex-direction: column;
         width: min(100% - 2rem, 520px);
         max-height: min(90vh, 780px);
-        overflow-y: auto;
+        overflow: hidden;
+      }
+
+      .create-list-dialog,
+      .list-editor-dialog {
+        min-height: min(80vh, 680px);
+      }
+
+      .create-list-dialog > form,
+      .list-editor-dialog > form {
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
       }
 
       .share-dialog {
@@ -641,10 +700,27 @@
         overflow-y: auto;
       }
 
+      .confirm-changes-dialog {
+        position: fixed;
+        width: min(100% - 2rem, 390px);
+        margin: auto;
+        padding: 1.4rem;
+        border: 1px solid #e1e8dd;
+        border-radius: 18px;
+        background: #fff;
+        color: #233127;
+        box-shadow: 0 24px 70px rgb(24 39 29 / 25%);
+      }
+
       .edit-dialog::backdrop,
       .create-list-dialog::backdrop,
       .list-view-dialog::backdrop {
         background: rgb(24 39 29 / 42%);
+        backdrop-filter: blur(3px);
+      }
+
+      .confirm-changes-dialog::backdrop {
+        background: rgb(24 39 29 / 52%);
         backdrop-filter: blur(3px);
       }
 
@@ -668,6 +744,19 @@
 
       .contact-manager-dialog > h2 {
         margin-bottom: 0.75rem;
+      }
+
+      .confirm-changes-dialog h2 {
+        margin: 0;
+        font-size: 1.15rem;
+      }
+
+      .confirm-changes-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        margin-top: 1.25rem;
       }
 
       .contact-select-row {
@@ -804,6 +893,7 @@
         margin: 1.25rem 0 0;
         padding: 0;
         border: 0;
+        flex: 0 0 auto;
       }
 
       .color-picker legend {
@@ -912,11 +1002,25 @@
       .draft-items {
         display: grid;
         gap: 0;
-        max-height: 150px;
+        min-height: 0;
+        max-height: none;
+        flex: 1;
+        align-content: start;
         margin: 0;
         padding: 0;
         overflow-y: auto;
         list-style: none;
+      }
+
+      .list-items-editor {
+        display: flex;
+        min-height: 0;
+        flex: 1;
+        flex-direction: column;
+      }
+
+      .list-items-editor .item-list {
+        margin-bottom: 0;
       }
 
       .draft-item {
@@ -931,11 +1035,6 @@
         width: auto;
         min-width: 0;
         flex: 1;
-      }
-
-      .draft-item > span {
-        min-width: 0;
-        overflow-wrap: anywhere;
       }
 
       .draft-item .item-quantity {

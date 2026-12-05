@@ -1,4 +1,4 @@
-import { For, Show, createSignal, onSettled } from "solid-js";
+import { Show, createSignal, onSettled } from "solid-js";
 import type { ListColor, ShoppingItem } from "../types";
 import {
   DEFAULT_LIST_COLOR,
@@ -6,7 +6,9 @@ import {
   getListColorBackground
 } from "../utils/listColors";
 import ListColorSlider from "./ListColorSlider";
+import ListItemsEditor from "./ListItemsEditor";
 import Notice from "./Notice";
+import UnsavedChangesDialog from "./UnsavedChangesDialog";
 
 interface DraftItem {
   id: string;
@@ -34,6 +36,7 @@ export default function CreateListDialog(props: CreateListDialogProps) {
   const [endColor, setEndColor] = createSignal<ListColor>(DEFAULT_LIST_COLOR);
   const [saving, setSaving] = createSignal(false);
   const [notice, setNotice] = createSignal("");
+  const [confirmChangesOpen, setConfirmChangesOpen] = createSignal(false);
   let dialog!: HTMLDialogElement;
   let nameInput!: HTMLInputElement;
 
@@ -42,15 +45,11 @@ export default function CreateListDialog(props: CreateListDialogProps) {
     nameInput.focus();
   });
 
-  function addItem() {
-    const text = itemText().trim();
-    if (!text) return;
-
+  function addItem(text: string) {
     setItems((current) => [
       ...current,
       { id: crypto.randomUUID(), text, quantity: 1 }
     ]);
-    setItemText("");
   }
 
   function changeItemQuantity(itemId: string, quantity: number) {
@@ -58,6 +57,12 @@ export default function CreateListDialog(props: CreateListDialogProps) {
 
     setItems((current) =>
       current.map((item) => item.id === itemId ? { ...item, quantity } : item)
+    );
+  }
+
+  function changeItemText(itemId: string, text: string) {
+    setItems((current) =>
+      current.map((item) => item.id === itemId ? { ...item, text } : item)
     );
   }
 
@@ -77,7 +82,16 @@ export default function CreateListDialog(props: CreateListDialogProps) {
       return;
     }
 
-    const allItems = [...items()];
+    const allItems = items().map((item) => ({ ...item, text: item.text.trim() }));
+    const emptyItem = allItems.find((item) => !item.text);
+    if (emptyItem) {
+      setNotice("Nazwa produktu nie może być pusta.");
+      dialog.querySelector<HTMLInputElement>(
+        `#product-new-list-${emptyItem.id}`
+      )?.focus();
+      return;
+    }
+
     const pendingItem = itemText().trim();
     if (pendingItem) {
       allItems.push({ id: crypto.randomUUID(), text: pendingItem, quantity: 1 });
@@ -106,12 +120,22 @@ export default function CreateListDialog(props: CreateListDialogProps) {
   function requestClose() {
     if (saving()) return;
 
-    if (!hasChanges() || !window.confirm("Czy zapisać zmiany?")) {
+    if (!hasChanges()) {
       dialog.close();
       return;
     }
 
+    setConfirmChangesOpen(true);
+  }
+
+  function saveAndClose() {
+    setConfirmChangesOpen(false);
     void save();
+  }
+
+  function discardAndClose() {
+    setConfirmChangesOpen(false);
+    dialog.close();
   }
 
   return (
@@ -129,21 +153,38 @@ export default function CreateListDialog(props: CreateListDialogProps) {
         if (event.target === dialog) requestClose();
       }}
     >
-      <button
-        class="dialog-close"
-        type="button"
-        aria-label="Zamknij"
-        title="Zamknij"
-        disabled={saving()}
-        onClick={requestClose}
-      >
-        ×
-      </button>
       <form onSubmit={(event) => {
         event.preventDefault();
         void save();
       }}>
-        <h2 id="create-list-title">Nowa lista</h2>
+        <header class="list-view-heading create-list-heading">
+          <h2 id="create-list-title">Nowa lista</h2>
+          <div class="list-view-heading-actions">
+            <button
+              class="tile-action"
+              type="submit"
+              aria-label="Zapisz listę"
+              title="Zapisz listę"
+              disabled={saving()}
+            >
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m5 12 4 4L19 6" />
+              </svg>
+            </button>
+            <button
+              class="tile-action dialog-close"
+              type="button"
+              aria-label="Zamknij tworzenie listy"
+              title="Zamknij"
+              disabled={saving()}
+              onClick={requestClose}
+            >
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m18 6-12 12M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </header>
         <div class="field">
           <label for="new-list-name">Nazwa listy</label>
           <input
@@ -158,83 +199,21 @@ export default function CreateListDialog(props: CreateListDialogProps) {
             onInput={(event) => setName(event.currentTarget.value)}
           />
         </div>
-        <div class="field">
-          <label for="new-list-item">Produkty</label>
-          <div class="add-item">
-            <input
-              id="new-list-item"
-              type="text"
-              maxlength="120"
-              placeholder="Dodaj produkt"
-              value={itemText()}
-              disabled={saving()}
-              onInput={(event) => setItemText(event.currentTarget.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  addItem();
-                }
-              }}
-            />
-            <button
-              class="button button-secondary button-small"
-              type="button"
-              disabled={saving() || !itemText().trim()}
-              onClick={addItem}
-            >
-              Dodaj
-            </button>
-          </div>
-        </div>
-        <Show when={items().length > 0}>
-          <div class="draft-items-table">
-            <div class="draft-item draft-item-header" aria-hidden="true">
-              <span>Produkt</span>
-              <span>Ilość</span>
-              <span />
-            </div>
-            <ul class="draft-items" aria-label="Dodane produkty">
-              <For each={items()}>
-                {(item) => (
-                  <li class="draft-item">
-                    <span>{item.text}</span>
-                    <input
-                      class="item-quantity"
-                      type="number"
-                      min="1"
-                      step="1"
-                      value={item.quantity}
-                      aria-label={`Ilość produktu ${item.text}`}
-                      disabled={saving()}
-                      onInput={(event) => {
-                        const quantity = event.currentTarget.valueAsNumber;
-                        if (Number.isSafeInteger(quantity) && quantity >= 1) {
-                          changeItemQuantity(item.id, quantity);
-                        }
-                      }}
-                      onBlur={(event) => {
-                        const quantity = event.currentTarget.valueAsNumber;
-                        if (!Number.isSafeInteger(quantity) || quantity < 1) {
-                          event.currentTarget.value = String(item.quantity);
-                        }
-                      }}
-                    />
-                    <button
-                      class="remove-item"
-                      type="button"
-                      aria-label={`Usuń produkt ${item.text}`}
-                      disabled={saving()}
-                      onClick={() => setItems((current) =>
-                        current.filter((entry) => entry.id !== item.id)
-                      )}
-                    >
-                      ×
-                    </button>
-                  </li>
-                )}
-              </For>
-            </ul>
-          </div>
+        <ListItemsEditor
+          idPrefix="new-list"
+          items={items()}
+          itemText={itemText()}
+          disabled={saving()}
+          onItemTextChange={setItemText}
+          onAddItem={addItem}
+          onTextChange={changeItemText}
+          onQuantityChange={changeItemQuantity}
+          onRemoveItem={(itemId) => setItems((current) =>
+            current.filter((item) => item.id !== itemId)
+          )}
+        />
+        <Show when={notice()}>
+          <Notice message={notice()} isError={true} />
         </Show>
         <fieldset class="color-picker">
           <legend>Kolor tła</legend>
@@ -247,23 +226,14 @@ export default function CreateListDialog(props: CreateListDialogProps) {
             onEndChange={setEndColor}
           />
         </fieldset>
-        <Show when={notice()}>
-          <Notice message={notice()} isError={true} />
-        </Show>
-        <div class="actions">
-          <button class="button button-primary" type="submit" disabled={saving()}>
-            Zapisz
-          </button>
-          <button
-            class="button button-secondary"
-            type="button"
-            disabled={saving()}
-            onClick={requestClose}
-          >
-            Anuluj
-          </button>
-        </div>
       </form>
+      <Show when={confirmChangesOpen()}>
+        <UnsavedChangesDialog
+          onSave={saveAndClose}
+          onDiscard={discardAndClose}
+          onCancel={() => setConfirmChangesOpen(false)}
+        />
+      </Show>
     </dialog>
   );
 }

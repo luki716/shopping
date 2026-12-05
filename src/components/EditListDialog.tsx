@@ -1,8 +1,10 @@
-import { For, Show, createSignal, onSettled } from "solid-js";
+import { Show, createSignal, onSettled } from "solid-js";
 import type { ListColor, ShoppingItem, ShoppingList } from "../types";
 import { getListColorBackground, getListColorHex } from "../utils/listColors";
 import ListColorSlider from "./ListColorSlider";
+import ListItemsEditor from "./ListItemsEditor";
 import Notice from "./Notice";
+import UnsavedChangesDialog from "./UnsavedChangesDialog";
 
 interface EditListDialogProps {
   list: ShoppingList;
@@ -28,9 +30,9 @@ export default function EditListDialog(props: EditListDialogProps) {
   );
   const [saving, setSaving] = createSignal(false);
   const [notice, setNotice] = createSignal("");
+  const [confirmChangesOpen, setConfirmChangesOpen] = createSignal(false);
   let dialog!: HTMLDialogElement;
   let nameInput!: HTMLInputElement;
-  let itemInput!: HTMLInputElement;
 
   onSettled(() => {
     dialog.showModal();
@@ -38,16 +40,11 @@ export default function EditListDialog(props: EditListDialogProps) {
     nameInput.select();
   });
 
-  function addItem() {
-    const text = itemText().trim();
-    if (!text) return;
-
+  function addItem(text: string) {
     setItems((current) => [
       ...current,
       { id: crypto.randomUUID(), text, checked: false, quantity: 1 }
     ]);
-    setItemText("");
-    itemInput.focus();
   }
 
   function changeItemQuantity(itemId: string, quantity: number) {
@@ -64,8 +61,47 @@ export default function EditListDialog(props: EditListDialogProps) {
     );
   }
 
-  async function submit(event: SubmitEvent) {
-    event.preventDefault();
+  function hasChanges() {
+    const originalItems = props.list.items;
+    const currentItems = items();
+    return name() !== props.list.name ||
+      itemText().trim() !== "" ||
+      startColor() !== getListColorHex(props.list.gradientStartColor) ||
+      endColor() !== getListColorHex(props.list.color) ||
+      currentItems.length !== originalItems.length ||
+      currentItems.some((item, index) => {
+        const original = originalItems[index];
+        return !original ||
+          item.id !== original.id ||
+          item.text !== original.text ||
+          item.checked !== original.checked ||
+          item.quantity !== original.quantity ||
+          item.addedBy !== original.addedBy;
+      });
+  }
+
+  function requestClose() {
+    if (saving()) return;
+
+    if (!hasChanges()) {
+      dialog.close();
+      return;
+    }
+
+    setConfirmChangesOpen(true);
+  }
+
+  function saveAndClose() {
+    setConfirmChangesOpen(false);
+    void saveChanges();
+  }
+
+  function discardAndClose() {
+    setConfirmChangesOpen(false);
+    dialog.close();
+  }
+
+  async function saveChanges() {
     const listName = name().trim();
     if (!listName) {
       setNotice("Nazwa listy nie może być pusta.");
@@ -77,7 +113,9 @@ export default function EditListDialog(props: EditListDialogProps) {
     const emptyItem = nextItems.find((item) => !item.text);
     if (emptyItem) {
       setNotice("Nazwa produktu nie może być pusta.");
-      dialog.querySelector<HTMLInputElement>(`#edit-list-item-${emptyItem.id}`)?.focus();
+      dialog.querySelector<HTMLInputElement>(
+        `#product-edit-${props.list.id}-${emptyItem.id}`
+      )?.focus();
       return;
     }
 
@@ -112,6 +150,11 @@ export default function EditListDialog(props: EditListDialogProps) {
     }
   }
 
+  async function submit(event: SubmitEvent) {
+    event.preventDefault();
+    await saveChanges();
+  }
+
   return (
     <dialog
       ref={dialog}
@@ -120,10 +163,11 @@ export default function EditListDialog(props: EditListDialogProps) {
       aria-label="Edytuj listę"
       onClose={props.onClose}
       onCancel={(event) => {
-        if (saving()) event.preventDefault();
+        event.preventDefault();
+        requestClose();
       }}
       onClick={(event) => {
-        if (event.target === dialog && !saving()) dialog.close();
+        if (event.target === dialog) requestClose();
       }}
     >
       <form onSubmit={submit}>
@@ -160,7 +204,7 @@ export default function EditListDialog(props: EditListDialogProps) {
               aria-label="Zamknij edycję listy"
               title="Anuluj"
               disabled={saving()}
-              onClick={() => dialog.close()}
+              onClick={requestClose}
             >
               <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="m18 6-12 12M6 6l12 12" />
@@ -168,93 +212,21 @@ export default function EditListDialog(props: EditListDialogProps) {
             </button>
           </div>
         </header>
-        <div class="field">
-          <label for="edit-list-item">Produkty</label>
-          <div class="add-item">
-            <input
-              ref={itemInput}
-              id="edit-list-item"
-              type="text"
-              maxlength="120"
-              placeholder="Dodaj produkt"
-              value={itemText()}
-              disabled={saving()}
-              onInput={(event) => setItemText(event.currentTarget.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  addItem();
-                }
-              }}
-            />
-            <button
-              class="tile-action add-item-button"
-              type="button"
-              aria-label="Dodaj produkt"
-              title="Dodaj produkt"
-              disabled={saving() || !itemText().trim()}
-              onClick={addItem}
-            >
-              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-            </button>
-          </div>
-        </div>
-        <Show when={items().length > 0}>
-          <ul class="item-list draft-items" aria-label="Produkty na liście">
-            <For each={items()}>
-              {(item) => (
-                <li class="item-row draft-item">
-                  <input
-                    id={`edit-list-item-${item.id}`}
-                    class="draft-item-text"
-                    type="text"
-                    maxlength="120"
-                    required
-                    value={item.text}
-                    aria-label={`Nazwa produktu ${item.text}`}
-                    disabled={saving()}
-                    onInput={(event) =>
-                      changeItemText(item.id, event.currentTarget.value)
-                    }
-                  />
-                  <input
-                    class="item-quantity"
-                    type="number"
-                    min="1"
-                    step="1"
-                    value={item.quantity}
-                    aria-label={`Ilość produktu ${item.text}`}
-                    disabled={saving()}
-                    onInput={(event) => {
-                      const quantity = event.currentTarget.valueAsNumber;
-                      if (Number.isSafeInteger(quantity) && quantity >= 1) {
-                        changeItemQuantity(item.id, quantity);
-                      }
-                    }}
-                    onBlur={(event) => {
-                      const quantity = event.currentTarget.valueAsNumber;
-                      if (!Number.isSafeInteger(quantity) || quantity < 1) {
-                        event.currentTarget.value = String(item.quantity);
-                      }
-                    }}
-                  />
-                  <button
-                    class="remove-item"
-                    type="button"
-                    aria-label={`Usuń produkt ${item.text}`}
-                    disabled={saving()}
-                    onClick={() => setItems((current) =>
-                      current.filter((entry) => entry.id !== item.id)
-                    )}
-                  >
-                    ×
-                  </button>
-                </li>
-              )}
-            </For>
-          </ul>
+        <ListItemsEditor
+          idPrefix={`edit-${props.list.id}`}
+          items={items()}
+          itemText={itemText()}
+          disabled={saving()}
+          onItemTextChange={setItemText}
+          onAddItem={addItem}
+          onTextChange={changeItemText}
+          onQuantityChange={changeItemQuantity}
+          onRemoveItem={(itemId) => setItems((current) =>
+            current.filter((item) => item.id !== itemId)
+          )}
+        />
+        <Show when={notice()}>
+          <Notice message={notice()} isError={true} />
         </Show>
         <fieldset class="color-picker">
           <legend>Kolor tła</legend>
@@ -267,10 +239,14 @@ export default function EditListDialog(props: EditListDialogProps) {
             onEndChange={setEndColor}
           />
         </fieldset>
-        <Show when={notice()}>
-          <Notice message={notice()} isError={true} />
-        </Show>
       </form>
+      <Show when={confirmChangesOpen()}>
+        <UnsavedChangesDialog
+          onSave={saveAndClose}
+          onDiscard={discardAndClose}
+          onCancel={() => setConfirmChangesOpen(false)}
+        />
+      </Show>
     </dialog>
   );
 }
